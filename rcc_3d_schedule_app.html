@@ -4,26 +4,47 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rebar3D — Learn reinforcement detailing in 3D</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="member-input-parser.js"></script>
 <style>
-:root{--bg:#fff;--panel:#f7f7f5;--line:#d8d8d3;--ink:#171716;--mute:#70706a;--soft:#ecece7;--shadow:0 8px 24px rgba(20,20,18,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fcf8fa;--panel:#f6f3f5;--line:#c6c6cd;--ink:#1b1b1d;--mute:#45464d;--soft:#f0edef;--primary:#0f172a;--surface:#fff;--rebar-top:#dc2626;--rebar-bottom:#2563eb;--rebar-stirrup:#d97706;--success:#16a34a;--warning:#b45309;--shadow:0 8px 24px rgba(27,27,29,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:13px/1.45 'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
-#app{display:grid;grid-template-columns:330px minmax(420px,1fr) 390px;height:100dvh;min-height:600px}
+body{background:var(--bg);color:var(--ink);font:13px/1.45 'Instrument Sans','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
+#appHeader{height:56px;padding:0 16px;display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(280px,1fr);align-items:center;gap:16px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:25}
+#appBrand{display:flex;align-items:center;gap:9px;min-width:0}
+#appBrandMark{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--primary);color:#fff;font:600 10px/1 'Spline Sans Mono',monospace;letter-spacing:-.08em}
+#appBrand strong{display:block;font:400 18px/1.1 Alata,'Instrument Sans',sans-serif;letter-spacing:-.02em}
+#appBrand small{display:block;color:var(--mute);font:10px/1.2 'Instrument Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+#headerContext{justify-self:center;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--mute);font:11px/1.2 'Spline Sans Mono',monospace;white-space:nowrap}
+#headerTools{display:flex;justify-content:flex-end;align-items:center;gap:8px;min-width:0}
+#headerHistory{display:flex;overflow:hidden;border:1px solid var(--line);border-radius:6px;background:var(--surface)}
+#headerHistory .btn{min-width:38px;border:0;border-radius:0;padding:5px 8px}
+#headerHistory .btn+.btn{border-left:1px solid var(--line)}
+#headerUnits{display:flex;flex-direction:row;align-items:center;gap:6px;padding:3px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);font-size:11px;white-space:nowrap}
+#headerUnits select{width:auto;min-width:76px;min-height:28px;padding:3px 20px 3px 6px;border:0;background:transparent;font:500 11px 'Spline Sans Mono',monospace}
+#left{background:var(--panel)}
+#right{background:var(--panel)}
+#form{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+#form h3{margin-top:2px}
+#teaching{display:block;margin-top:16px}
+#teaching>summary{cursor:pointer;font-weight:600;color:var(--ink)}
+#teaching .teaching-content{padding-top:10px}
+#teaching .row{margin-bottom:8px}
+#teaching:not([open]){padding:10px}
+#app{display:grid;grid-template-columns:300px minmax(420px,1fr) 340px;height:calc(100dvh - 56px);min-height:600px}
 aside{background:var(--panel);overflow:auto;padding:18px}
 #left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
-h1{font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.01em;margin:0 0 14px}
-h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600;margin:20px 0 8px}
+h1{font:400 18px/1.2 Alata,'Instrument Sans',sans-serif;letter-spacing:-.01em;margin:0 0 14px}
+h2{font-size:13px;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:600;margin:18px 0 8px}
 .tabs{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:14px;background:var(--bg)}
 .tabs button{flex:1;border:0;border-right:1px solid var(--line);background:var(--bg);padding:8px 3px;font:inherit;font-size:11px;cursor:pointer;color:var(--mute);transition:.15s ease}
 .tabs button:last-child{border-right:0}.tabs button:hover{color:var(--ink);background:var(--soft)}
-.tabs button.on{background:var(--ink);color:#fff}
+.tabs button.on{background:var(--primary);color:#fff}
 button{font:inherit}
-.btn{border:1px solid var(--line);background:var(--bg);min-height:32px;padding:6px 10px;border-radius:6px;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s,transform .15s}
-.btn:hover{border-color:#a6a69d;transform:translateY(-1px)}.btn:active{transform:translateY(0)}.btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn{border:1px solid var(--line);background:var(--surface);min-height:32px;padding:6px 10px;border-radius:6px;cursor:pointer;color:var(--ink);transition:border-color .15s,background .15s,transform .15s}
+.btn:hover{border-color:#909097;background:var(--panel)}.btn:active{transform:translateY(0)}.btn.on{background:var(--primary);color:#fff;border-color:var(--primary)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 table{width:100%;border-collapse:collapse}
 th,td{padding:7px 7px;text-align:right;border-bottom:1px solid var(--soft);white-space:nowrap}
@@ -45,7 +66,7 @@ tr.sel td{background:#e8e8e2;font-weight:600}#list tbody tr{cursor:pointer}#list
 label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:11px;font-weight:500}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%;min-height:34px}
 input:focus,select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(23,23,22,.06)}
-#view{position:relative;min-width:0;background:#fff}
+#view{position:relative;min-width:0;background:var(--surface)}
 #vp{position:absolute;inset:0}#vp canvas{display:block}
 #bar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none;padding:7px;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);backdrop-filter:blur(8px)}
 #bar>*{pointer-events:auto}
@@ -56,8 +77,18 @@ select{font:inherit}.xl{display:flex;align-items:center;gap:7px;background:var(-
 input.bad,select.bad{border:2px solid var(--ink);background:var(--soft)}input.warn,select.warn{border:1px dashed var(--ink)}input.auto,select.auto{background:var(--soft);color:var(--mute)}
 #alabels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.al{position:absolute;pointer-events:none;font-size:11px;white-space:nowrap;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:2px 6px;border-radius:4px;box-shadow:0 3px 10px rgba(20,20,18,.06);transform:translate(-50%,-50%)}.al i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px}
 #report{display:none}
+#inspectorTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+#inspectorTabs button{min-height:32px;border:0;border-radius:6px;background:transparent;color:var(--mute);font:600 11px 'Instrument Sans',sans-serif;cursor:pointer}
+#inspectorTabs button[aria-pressed="true"]{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(27,27,29,.12)}
+#right[data-inspector-panel="quantities"] #checksPanel,#right[data-inspector-panel="checks"] #resultsPanel,#right[data-inspector-panel="checks"] #projectSummary,#right[data-inspector-panel="checks"] #cutPlanPanel,#right[data-inspector-panel="cutplan"] #qtitle,#right[data-inspector-panel="cutplan"] #qsel,#right[data-inspector-panel="cutplan"] #projectSummary{display:none!important}
+#right[data-inspector-panel="checks"] #checksPanel{display:block!important}
+#right[data-inspector-panel="cutplan"] #cutPlanPanel{display:block}
+#right[data-inspector-panel="checks"] #quantityActions,#right[data-inspector-panel="cutplan"] #quantityActions{display:none!important}
+#cutPlanPanel{display:none}
+#projectSummary{margin-top:14px}
+#projectSummary>h2,#cutPlanPanel>h2{margin-top:0}
 #mobileNav{display:none}
-#teaching{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#teaching{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 #teaching h2{margin:0 0 8px}
 #buildStageLabel{font-weight:600;color:var(--ink);min-width:90px}
 #challengePanel{display:none;margin:12px 0;padding:12px;border:2px solid #c33b2f;border-radius:8px;background:#fff}
@@ -80,8 +111,9 @@ input.bad,select.bad{border:2px solid var(--ink);background:var(--soft)}input.wa
 .projector-mode{font-size:16px}
 .projector-mode h1{font-size:24px}.projector-mode h2{font-size:16px}.projector-mode .btn{min-height:44px;font-size:15px}.projector-mode label,.projector-mode .ck{font-size:15px}
 body.print-assignment #assignmentSheet{display:none}
-body.print-assignment #app,body.print-assignment #mobileNav{display:none!important}
+body.print-assignment #app,body.print-assignment #mobileNav,body.print-assignment #appHeader{display:none!important}
 body.embed-mode #app{display:block;height:100dvh;min-height:0}
+body.embed-mode #appHeader{display:none}
 body.embed-mode #left,body.embed-mode #right,body.embed-mode #bar{display:none!important}
 body.embed-mode #mobileNav{display:none!important}
 body.embed-mode #view{height:100%;width:100%;border:0}
@@ -91,7 +123,7 @@ body.embed-mode #legend{font-size:13px}
 .challenge-mode #left>:not(h1,#challengePanel),.challenge-mode #right,.challenge-mode #bar,.challenge-mode #legend{display:none!important}
 .challenge-mode #left{display:block!important;max-height:none}
 .challenge-mode #challengePanel{display:block}
-@media print{@page{size:auto;margin:14mm}@page assignment{size:A4 portrait;margin:14mm}body{font-size:10pt;background:#fff;color:#111}#app{display:block;height:auto;min-height:0}#left,#view,#right>*:not(#report){display:none!important}#right{display:block;border:0;padding:0;overflow:visible;background:#fff}#report{display:block!important}#report h1{font-size:20pt;margin-bottom:4mm}#report h2{margin-top:7mm;color:#111}#report table{font-size:8pt;page-break-inside:auto}#report tr{page-break-inside:avoid}#report th{position:static;background:#eee}#report .report-section{page-break-inside:auto}
+@media print{@page{size:auto;margin:14mm}@page assignment{size:A4 portrait;margin:14mm}body{font-size:10pt;background:#fff;color:#111}#appHeader{display:none!important}#app{display:block;height:auto;min-height:0}#left,#view,#right>*:not(#report){display:none!important}#right{display:block;border:0;padding:0;overflow:visible;background:#fff}#report{display:block!important}#report h1{font-size:20pt;margin-bottom:4mm}#report h2{margin-top:7mm;color:#111}#report table{font-size:8pt;page-break-inside:auto}#report tr{page-break-inside:avoid}#report th{position:static;background:#eee}#report .report-section{page-break-inside:auto}
 body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print-assignment #assignmentSheet{display:block!important}body.print-assignment #assignmentSheet h1{font-size:22pt;margin:0 0 5mm}body.print-assignment #assignmentSheet h2{font-size:13pt;margin:6mm 0 2mm}body.print-assignment #assignmentSheet table{font-size:10pt}body.print-assignment #assignmentSheet th{position:static;background:#eee}body.print-assignment #assignmentSheet .write-line{height:12mm;border-bottom:1px solid #555}}
 .sw{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:2px}#mlabel{position:absolute;display:none;pointer-events:none;background:var(--ink);color:#fff;padding:4px 8px;border-radius:5px;font-size:12px;white-space:nowrap;transform:translate(-50%,-140%)}
 .ck{padding:7px 0;border-bottom:1px solid var(--soft);font-size:12px}.ck.bad{color:#151514}.ck.bad b{background:var(--ink);color:#fff;padding:2px 5px;border-radius:3px}
@@ -100,26 +132,25 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 .kv span:nth-child(odd){color:var(--mute)}.kv span:nth-child(even){text-align:right;font-weight:600}.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
 .scroll table th{position:sticky;top:0;z-index:1}.tot td{font-weight:600;border-top:1px solid var(--ink)}
 @media(max-width:1250px){#app{grid-template-columns:300px minmax(380px,1fr) 340px}.grid{gap:8px}}
-@media(max-width:1100px){#mobileNav{display:flex;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:6px;gap:6px}#mobileNav .btn{flex:1;min-height:44px;font-weight:600}#app{display:flex;flex-direction:column;height:auto;min-height:100dvh}.tabs{max-width:520px}#view{order:-1;flex:none;height:48vh;min-height:300px;border-bottom:1px solid var(--line);touch-action:none}aside{width:100%;border:0;padding:14px;overflow:visible}#left,#right{display:none}#app[data-mobile-panel="input"] #left,#app[data-mobile-panel="results"] #right,#app[data-mobile-panel="checks"] #right{display:block}#app[data-mobile-panel="results"] #checksPanel{display:none}#app[data-mobile-panel="checks"] #right>:not(#qtitle,#qsel){display:none!important}#app[data-mobile-panel="checks"] #resultsPanel{display:none}#vp canvas{touch-action:none}#bar{max-height:42%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:flex-start;touch-action:pan-x}#bar>div,#bar>.xl{flex:none}#bar .btn{min-height:44px;white-space:nowrap}#bar .xl{min-height:44px}#bar .xl input{min-height:34px}.scroll{max-width:100%;overflow-x:auto}.scroll table{width:max-content;min-width:100%}.schedule-geometry{min-width:230px}.projector-mode #mobileNav{font-size:16px}}
+@media(max-width:1100px){#appHeader{position:sticky;top:0;grid-template-columns:minmax(0,1fr) auto;padding:0 10px;gap:8px}#appBrand small{display:none}#headerContext{display:none}#headerTools{gap:5px}#headerUnits{font-size:0;padding:2px 4px;gap:0}#headerUnits select{font-size:11px}#mobileNav{display:flex;position:sticky;top:56px;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:6px;gap:6px}#mobileNav .btn{flex:1;min-height:44px;font-weight:600}#app{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 112px)}.tabs{max-width:520px}#view{order:-1;flex:none;height:48vh;min-height:300px;border-bottom:1px solid var(--line);touch-action:none}aside{width:100%;border:0;padding:14px;overflow:visible}#left,#right{display:none}#app[data-mobile-panel="input"] #left,#app[data-mobile-panel="results"] #right,#app[data-mobile-panel="checks"] #right{display:block}#app[data-mobile-panel="results"] #right[data-inspector-panel="checks"] #checksPanel{display:none!important}#app[data-mobile-panel="checks"] #right[data-inspector-panel="quantities"] #resultsPanel{display:none!important}#vp canvas{touch-action:none}#bar{max-height:42%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:flex-start;touch-action:pan-x}#bar>div,#bar>.xl{flex:none}#bar .btn{min-height:44px;white-space:nowrap}#bar .xl{min-height:44px}#bar .xl input{min-height:34px}.scroll{max-width:100%;overflow-x:auto}.scroll table{width:max-content;min-width:100%}.schedule-geometry{min-width:230px}.projector-mode #mobileNav{font-size:16px}}
 @media(max-width:600px){aside{padding:12px}.row{flex-wrap:wrap}.row>label{flex:1 1 43%!important}#view{height:44vh;min-height:260px}.grid{grid-template-columns:1fr}.tabs button{font-size:12px;min-height:44px}#bar{left:6px;right:6px;top:6px;padding:4px;gap:4px}.xl{width:auto}.xl input{flex:1}#challengeAnswers{grid-template-columns:1fr}}
 @media(max-width:420px){#smartEntry{grid-template-columns:1fr}#smartEntry button{width:100%}}
 </style>
 </head>
 <body>
+<header id="appHeader">
+  <div id="appBrand"><span id="appBrandMark" aria-hidden="true">R3D</span><div><strong>Rebar3D</strong><small>Reinforcement workspace</small></div></div>
+  <div id="headerContext" aria-live="polite"></div>
+  <div id="headerTools">
+    <div id="headerHistory" aria-label="Project history"><button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>Redo</button></div>
+    <label id="headerUnits">Display units<select id="units"><option value="mm">mm</option><option value="in">in</option></select></label>
+  </div>
+</header>
 <nav id="mobileNav" aria-label="Mobile panels"><button class="btn on" data-panel="input">Input</button><button class="btn" data-panel="results">Results</button><button class="btn" data-panel="checks">Checks</button></nav>
 <div id="app" data-mobile-panel="input">
   <aside id="left">
-    <h1>Rebar3D <span style="color:var(--mute)">· Learn reinforcement detailing in 3D</span></h1>
-    <section id="teaching">
-      <h2>Teaching tools</h2>
-      <label>Textbook example<select id="preset"><option value="">Choose an example</option><option value="ss-beam">Simply supported beam</option><option value="cantilever">Cantilever beam</option><option value="column-ties">Column with ties</option><option value="one-way-slab">One-way slab</option></select></label>
-      <div class="row"><button class="btn" id="loadPreset">Load example</button><button class="btn" id="startChallenge">Start hidden-answer exercise</button></div>
-      <div class="row"><button class="btn" id="buildToggle">Build-up mode: off</button><button class="btn" id="projectorToggle">Class / projector mode: off</button></div>
-      <label>Build-up step<div class="row" style="align-items:center"><input id="buildStage" type="range" min="0" max="4" value="4"><span id="buildStageLabel">Complete cage</span></div></label>
-      <button class="btn" id="printAssignment">Print one-page assignment</button>
-    </section>
     <section id="challengePanel"><h2 id="challengeTitle">Schedule exercise</h2><p id="challengePrompt"></p><div id="challengeAnswers"></div><div class="row"><button class="btn" id="checkChallenge">Check my schedule</button><button class="btn" id="challengePrint">Print assignment</button><button class="btn" id="endChallenge">End exercise</button></div><div id="challengeFeedback" aria-live="polite"></div></section>
-    <div class="tabs" id="tabs"></div><div class="row"><label style="flex:1">Display lengths<select id="units"><option value="mm">Millimetres (mm)</option><option value="in">Inches (in)</option></select></label><label style="flex:1">Concrete grade <small id="fckAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fck"><option value="20">M20</option><option value="25">M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40 and above</option></select></label><label style="flex:1">Steel grade <small id="fyAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fy"><option value="415">Fe415</option><option value="500">Fe500</option><option value="550">Fe550</option></select></label></div>
+    <div class="tabs" id="tabs"></div><div class="row"><label style="flex:1">Concrete grade <small id="fckAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fck"><option value="20">M20</option><option value="25">M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40 and above</option></select></label><label style="flex:1">Steel grade <small id="fyAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fy"><option value="415">Fe415</option><option value="500">Fe500</option><option value="550">Fe550</option></select></label></div>
     <details class="form-advanced" id="projectSettings"><summary>Project settings: seismic screening and rates</summary><div class="grid"><label>Seismic zone<select id="seismicZone"><option value="Unspecified">Not assessed</option><option value="II">Zone II</option><option value="III">Zone III</option><option value="IV">Zone IV</option><option value="V">Zone V</option></select></label><label>Concrete ₹/Cum<input id="rc" type="number" min="0"></label><label>Shuttering ₹/Sqm<input id="rs" type="number" min="0"></label><label>Steel ₹/kg<input id="rk" type="number" min="0"></label></div></details>
     <div class="grid" style="grid-template-columns:1fr 1fr;margin:10px 0">
       <label style="grid-column:1/-1">Find member<input id="search" type="search" placeholder="Search marks and dimensions"></label>
@@ -130,10 +161,8 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <div class="scroll"><table id="list"><thead></thead><tbody></tbody></table></div>
     <div class="row"><button class="btn" id="listPrev">Previous</button><span id="listPage" style="align-self:center;text-align:center;color:var(--mute);min-width:60px"></span><button class="btn" id="listNext">Next</button></div>
     <div class="row"><button class="btn" id="add">Add</button><button class="btn" id="dup">Duplicate</button><button class="btn" id="del">Delete</button></div>
-    <div class="row"><button class="btn" id="undo" title="Undo (Ctrl+Z)" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" disabled>Redo</button></div>
     <div class="row"><button class="btn" id="impProj" title="Import and replace from a project JSON file">Open JSON</button><button class="btn" id="expProj" title="Export all members and settings to project JSON">Save JSON</button><button class="btn" id="shareProj" title="Copy a link containing this project">Share link</button><input type="file" id="projectFile" accept=".json,application/json" hidden></div>
     <div class="row"><button class="btn" id="imp">Import CSV</button><button class="btn" id="exp">Copy CSV</button><button class="btn" id="reset">Reset all</button><input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
-    <h2>Member details</h2>
     <section id="smartInput" aria-label="Describe your member">
       <h2>Describe your member</h2>
       <label for="memberDescription">Describe the geometry and reinforcement
@@ -144,6 +173,16 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
       <small class="smart-auto-note">Teaching and screening aid only — not for certified design or fabrication.</small>
     </section>
     <div class="grid" id="form"></div>
+    <details id="teaching">
+      <summary>Teaching tools</summary>
+      <div class="teaching-content">
+        <label>Textbook example<select id="preset"><option value="">Choose an example</option><option value="ss-beam">Simply supported beam</option><option value="cantilever">Cantilever beam</option><option value="column-ties">Column with ties</option><option value="one-way-slab">One-way slab</option></select></label>
+        <div class="row"><button class="btn" id="loadPreset">Load example</button><button class="btn" id="startChallenge">Start hidden-answer exercise</button></div>
+        <div class="row"><button class="btn" id="buildToggle">Build-up mode: off</button><button class="btn" id="projectorToggle">Class / projector mode: off</button></div>
+        <label>Build-up step<div class="row" style="align-items:center"><input id="buildStage" type="range" min="0" max="4" value="4"><span id="buildStageLabel">Complete cage</span></div></label>
+        <button class="btn" id="printAssignment">Print one-page assignment</button>
+      </div>
+    </details>
   </aside>
   <main id="view">
     <div id="vp"></div>
@@ -156,17 +195,24 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <div id="info"></div>
     <div id="alabels"></div><div id="legend"></div><div id="mlabel"></div>
   </main>
-  <aside id="right">
+  <aside id="right" data-inspector-panel="quantities">
+    <nav id="inspectorTabs" aria-label="Member inspector views">
+      <button type="button" data-inspector="quantities" aria-pressed="true">Quantities</button>
+      <button type="button" data-inspector="checks" aria-pressed="false">Checks</button>
+      <button type="button" data-inspector="cutplan" aria-pressed="false">Cut plan</button>
+    </nav>
     <h1 id="qtitle">Quantities</h1>
     <div id="qsel"></div>
-    <h2>Project summary</h2>
-    <div id="qall"></div>
+    <section id="projectSummary"><h2>Project summary</h2><div id="qall"></div></section>
     <section id="report" aria-hidden="true"></section>
-    <h2>Stock-bar cutting plan</h2>
-    <p style="color:var(--mute);font-size:12px">First-fit decreasing estimate using 12,000 mm stock bars. Saw kerf and splice design are not included.</p>
-    <button class="btn" id="cutPlan">Optimize 12 m cuts</button><div id="cutResults"></div>
-    <div class="row"><button class="btn" id="copy">Copy summary for Excel</button><button class="btn" id="print">Print / PDF</button><span id="copied" style="color:var(--mute);align-self:center"></span></div>
-    <p style="color:var(--mute);font-size:12px">Steel mass = 0.00617d² kg/m (IS 1786). Stirrup/tie cutting length = 2[(b−2c)+(D−2c)] + 2×10d (135° hooks, min 75 mm) − 4×2d (90° bends) − 2×3d (135° bends), per IS 2502 / SP 34. Beam bars = L − 2c + 2 × extra anchorage; layer 2 bars sit at a clear gap of max(25 mm, bar dia); 4-leg stirrups use an inner stirrup of half the outer width; column bars = H + lap; no deduction for bars from concrete (IS 1200 Part 2). Shuttering = contact area (IS 1200 Part 5); a monolithic slab depth reduces beam depth for both. Wastage: concrete 2.5%, steel 5%, shown separately. Checks are detailing checks assuming Fe500, not structural design. Confirm clause numbers against your copy of IS 456:2000.</p>
+    <section id="cutPlanPanel"><h2>Stock-bar cutting plan</h2>
+      <p style="color:var(--mute);font-size:12px">First-fit decreasing estimate using 12,000 mm stock bars. Saw kerf and splice design are not included.</p>
+      <button class="btn" id="cutPlan">Optimize 12 m cuts</button><div id="cutResults"></div>
+    </section>
+    <div id="quantityActions">
+      <div class="row"><button class="btn" id="copy">Copy summary for Excel</button><button class="btn" id="print">Print / PDF</button><span id="copied" style="color:var(--mute);align-self:center"></span></div>
+      <p style="color:var(--mute);font-size:12px">Steel mass = 0.00617d² kg/m (IS 1786). Stirrup/tie cutting length = 2[(b−2c)+(D−2c)] + 2×10d (135° hooks, min 75 mm) − 4×2d (90° bends) − 2×3d (135° bends), per IS 2502 / SP 34. Beam bars = L − 2c + 2 × extra anchorage; layer 2 bars sit at a clear gap of max(25 mm, bar dia); 4-leg stirrups use an inner stirrup of half the outer width; column bars = H + lap; no deduction for bars from concrete (IS 1200 Part 2). Shuttering = contact area (IS 1200 Part 5); a monolithic slab depth reduces beam depth for both. Wastage: concrete 2.5%, steel 5%, shown separately. Checks are detailing checks assuming Fe500, not structural design. Confirm clause numbers against your copy of IS 456:2000.</p>
+    </div>
   </aside>
 </div>
 <section id="assignmentSheet"></section>
@@ -731,6 +777,22 @@ function assignmentChecks(){
   const challenge=document.body.classList.contains('challenge-mode');
   document.querySelectorAll('#mobileNav [data-panel]').forEach(button=>button.classList.toggle('on',button.dataset.panel===$('#app').dataset.mobilePanel));
   if(challenge){$('#app').dataset.mobilePanel='input';document.querySelector('#mobileNav [data-panel="input"]').classList.add('on')}
+}
+function selectInspectorPanel(panel){
+  $('#right').dataset.inspectorPanel=panel;
+  document.querySelectorAll('#inspectorTabs [data-inspector]').forEach(button=>{
+    const selected=button.dataset.inspector===panel;
+    button.setAttribute('aria-pressed',String(selected));
+  });
+  if(window.matchMedia('(max-width: 1100px)').matches){
+    const mobilePanel=panel==='checks'?'checks':'results';
+    $('#app').dataset.mobilePanel=mobilePanel;
+    document.querySelectorAll('#mobileNav [data-panel]').forEach(button=>button.classList.toggle('on',button.dataset.panel===mobilePanel));
+  }
+}
+function updateHeaderContext(){
+  const concreteGrade=Number(S.cfg.fck)===40?'M40+':`M${S.cfg.fck}`;
+  $('#headerContext').textContent=`${NAMES[S.type]} ${mem().id} · ${concreteGrade} · Fe${S.cfg.fy}`;
 }
 function renderQty(){
   if(cutPlan&&cutPlan.snapshot!==stateSnapshot()){cutPlan=null;$('#cutResults').textContent='Project changed; re-run the cutting plan.'}
@@ -1407,7 +1469,7 @@ document.addEventListener('focusin',e=>{
   if(e.target.closest('#form [data-k]'))formBefore=stateSnapshot();
   if(e.target.matches('#list [data-edit]'))scheduleBefore=stateSnapshot();
 });
-['fck','fy'].forEach(k=>$('#'+k).onchange=e=>{const before=settingsBefore||stateSnapshot();S.cfg[k]=+e.target.value;commitHistory(before);settingsBefore=null;save();renderQty()});
+['fck','fy'].forEach(k=>$('#'+k).onchange=e=>{const before=settingsBefore||stateSnapshot();S.cfg[k]=+e.target.value;commitHistory(before);settingsBefore=null;save();updateHeaderContext();renderQty()});
 $('#seismicZone').onchange=e=>{const before=settingsBefore||stateSnapshot();S.cfg.seismicZone=e.target.value;commitHistory(before);settingsBefore=null;save();renderQty()};
 ['rc','rs','rk'].forEach(k=>{$('#'+k).value=S.cfg[k]||'';$('#'+k).oninput=e=>{if(!settingsBefore)settingsBefore=stateSnapshot();S.cfg[k]=Math.max(parseFloat(e.target.value)||0,0);clearTimeout(liveTimer);liveTimer=setTimeout(()=>{save();renderQty()},120)};$('#'+k).onchange=()=>{clearTimeout(liveTimer);commitHistory(settingsBefore);settingsBefore=null;save();renderQty()}});
 $('#search').oninput=()=>{schedulePage=0;renderList()};
@@ -1553,6 +1615,7 @@ function printAssignment(){
 function refresh(fit){
   $('#units').value=displayUnits;
   $('#fck').value=S.cfg.fck;$('#fy').value=S.cfg.fy;$('#seismicZone').value=S.cfg.seismicZone;
+  updateHeaderContext();
   ['rc','rs','rk'].forEach(k=>{$('#'+k).value=S.cfg[k]||''});
   renderTabs();renderList();renderForm();renderQty();
   try{build(fit)}catch(e){console.error('3D render failed:',e);$('#info').textContent='3D render skipped: '+(e&&e.message?e.message:'invalid member data')}
@@ -1593,8 +1656,14 @@ $('#mobileNav').addEventListener('click',e=>{
   const button=e.target.closest('[data-panel]');if(!button)return;
   if(document.body.classList.contains('challenge-mode')&&button.dataset.panel!=='input')return;
   $('#app').dataset.mobilePanel=button.dataset.panel;
+  if(button.dataset.panel==='results')selectInspectorPanel('quantities');
+  if(button.dataset.panel==='checks')selectInspectorPanel('checks');
   document.querySelectorAll('#mobileNav [data-panel]').forEach(b=>b.classList.toggle('on',b===button));
   requestAnimationFrame(resize);
+});
+$('#inspectorTabs').addEventListener('click',event=>{
+  const button=event.target.closest('[data-inspector]');
+  if(button)selectInspectorPanel(button.dataset.inspector);
 });
 $('#tabs').addEventListener('click',e=>{const t=e.target.dataset.t;if(t){S.type=t;save();refresh(true)}});
 $('#list').addEventListener('click',e=>{if(e.target.closest('[data-edit]'))return;const tr=e.target.closest('tr[data-i]');if(tr){S.sel[S.type]=+tr.dataset.i;save();refresh(true)}});
