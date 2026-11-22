@@ -6,6 +6,7 @@
 <title>Rebar3D — Learn reinforcement detailing in 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="member-input-parser.js"></script>
 <style>
 :root{--bg:#fff;--panel:#f7f7f5;--line:#d8d8d3;--ink:#171716;--mute:#70706a;--soft:#ecece7;--shadow:0 8px 24px rgba(20,20,18,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -34,6 +35,13 @@ tr.sel td{background:#e8e8e2;font-weight:600}#list tbody tr{cursor:pointer}#list
 .row{display:flex;gap:7px;margin:10px 0}.row .btn{flex:1}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid h3{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:10px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.form-advanced{grid-column:1/-1;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:9px}
+.form-advanced summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.form-advanced .grid{margin-top:10px}
+.form-advanced h3{margin-top:0}
+.bbs-editor{margin:12px 0;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.bbs-editor h2{margin-top:0}
+.bbs-editor .scroll{margin-top:8px}
 label{display:flex;flex-direction:column;gap:4px;color:var(--mute);font-size:11px;font-weight:500}
 input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;width:100%;min-height:34px}
 input:focus,select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(23,23,22,.06)}
@@ -45,7 +53,7 @@ input:focus,select:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3
 #info{position:absolute;left:14px;bottom:14px;color:var(--mute);font-size:12px;pointer-events:none;background:rgba(255,255,255,.88);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 #legend{position:absolute;right:14px;bottom:14px;font-size:11px;color:var(--ink);display:flex;flex-direction:column;gap:4px;pointer-events:none;background:rgba(255,255,255,.94);padding:8px 10px;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow)}
 select{font:inherit}.xl{display:flex;align-items:center;gap:7px;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:3px 8px;font-size:12px}.xl input{width:95px;padding:0;border:0;accent-color:#111;box-shadow:none}
-input.bad{border:2px solid var(--ink);background:var(--soft)}input.warn{border:1px dashed var(--ink)}input.auto{background:var(--soft);color:var(--mute)}
+input.bad,select.bad{border:2px solid var(--ink);background:var(--soft)}input.warn,select.warn{border:1px dashed var(--ink)}input.auto,select.auto{background:var(--soft);color:var(--mute)}
 #alabels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.al{position:absolute;pointer-events:none;font-size:11px;white-space:nowrap;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:2px 6px;border-radius:4px;box-shadow:0 3px 10px rgba(20,20,18,.06);transform:translate(-50%,-50%)}.al i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px}
 #report{display:none}
 #mobileNav{display:none}
@@ -58,6 +66,16 @@ input.bad{border:2px solid var(--ink);background:var(--soft)}input.warn{border:1
 #worked{margin:12px 0;border:1px solid var(--line);border-radius:7px;padding:8px}
 #worked summary{font-weight:600;cursor:pointer}
 #assignmentSheet{display:none}
+#smartInput{margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#smartInput h2{margin:0 0 7px}
+#smartEntry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+#smartEntry input,#smartEntry button{min-height:44px}
+#smartStatus{margin-top:7px;color:var(--mute);font-size:12px}
+#smartChips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.smart-chip{min-height:34px;padding:5px 8px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.smart-chip span{margin-left:4px;color:var(--mute);font-weight:600}
+.smart-default{background:var(--soft);color:var(--mute)}
+.smart-auto-note{font-size:10px;font-weight:400;color:var(--mute)}
 .projector-mode{--bg:#fff;--panel:#f1f1ee;--ink:#000;--mute:#333;--line:#555;--soft:#e1e1dc}
 .projector-mode{font-size:16px}
 .projector-mode h1{font-size:24px}.projector-mode h2{font-size:16px}.projector-mode .btn{min-height:44px;font-size:15px}.projector-mode label,.projector-mode .ck{font-size:15px}
@@ -84,6 +102,7 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 @media(max-width:1250px){#app{grid-template-columns:300px minmax(380px,1fr) 340px}.grid{gap:8px}}
 @media(max-width:1100px){#mobileNav{display:flex;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:6px;gap:6px}#mobileNav .btn{flex:1;min-height:44px;font-weight:600}#app{display:flex;flex-direction:column;height:auto;min-height:100dvh}.tabs{max-width:520px}#view{order:-1;flex:none;height:48vh;min-height:300px;border-bottom:1px solid var(--line);touch-action:none}aside{width:100%;border:0;padding:14px;overflow:visible}#left,#right{display:none}#app[data-mobile-panel="input"] #left,#app[data-mobile-panel="results"] #right,#app[data-mobile-panel="checks"] #right{display:block}#app[data-mobile-panel="results"] #checksPanel{display:none}#app[data-mobile-panel="checks"] #right>:not(#qtitle,#qsel){display:none!important}#app[data-mobile-panel="checks"] #resultsPanel{display:none}#vp canvas{touch-action:none}#bar{max-height:42%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:flex-start;touch-action:pan-x}#bar>div,#bar>.xl{flex:none}#bar .btn{min-height:44px;white-space:nowrap}#bar .xl{min-height:44px}#bar .xl input{min-height:34px}.scroll{max-width:100%;overflow-x:auto}.scroll table{width:max-content;min-width:100%}.schedule-geometry{min-width:230px}.projector-mode #mobileNav{font-size:16px}}
 @media(max-width:600px){aside{padding:12px}.row{flex-wrap:wrap}.row>label{flex:1 1 43%!important}#view{height:44vh;min-height:260px}.grid{grid-template-columns:1fr}.tabs button{font-size:12px;min-height:44px}#bar{left:6px;right:6px;top:6px;padding:4px;gap:4px}.xl{width:auto}.xl input{flex:1}#challengeAnswers{grid-template-columns:1fr}}
+@media(max-width:420px){#smartEntry{grid-template-columns:1fr}#smartEntry button{width:100%}}
 </style>
 </head>
 <body>
@@ -100,7 +119,8 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
       <button class="btn" id="printAssignment">Print one-page assignment</button>
     </section>
     <section id="challengePanel"><h2 id="challengeTitle">Schedule exercise</h2><p id="challengePrompt"></p><div id="challengeAnswers"></div><div class="row"><button class="btn" id="checkChallenge">Check my schedule</button><button class="btn" id="challengePrint">Print assignment</button><button class="btn" id="endChallenge">End exercise</button></div><div id="challengeFeedback" aria-live="polite"></div></section>
-    <div class="tabs" id="tabs"></div><div class="row"><label style="flex:1">Display lengths<select id="units"><option value="mm">Millimetres (mm)</option><option value="in">Inches (in)</option></select></label><label style="flex:1">Concrete grade<select id="fck"><option value="20">M20</option><option value="25">M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40 and above</option></select></label><label style="flex:1">Steel grade<select id="fy"><option value="415">Fe415</option><option value="500">Fe500</option><option value="550">Fe550</option></select></label><label style="flex:1">Seismic zone<select id="seismicZone"><option value="Unspecified">Not assessed</option><option value="II">Zone II</option><option value="III">Zone III</option><option value="IV">Zone IV</option><option value="V">Zone V</option></select></label></div><div class="row"><label style="flex:1">Concrete ₹/Cum<input id="rc" type="number" min="0"></label><label style="flex:1">Shuttering ₹/Sqm<input id="rs" type="number" min="0"></label><label style="flex:1">Steel ₹/kg<input id="rk" type="number" min="0"></label></div>
+    <div class="tabs" id="tabs"></div><div class="row"><label style="flex:1">Display lengths<select id="units"><option value="mm">Millimetres (mm)</option><option value="in">Inches (in)</option></select></label><label style="flex:1">Concrete grade <small id="fckAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fck"><option value="20">M20</option><option value="25">M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40 and above</option></select></label><label style="flex:1">Steel grade <small id="fyAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fy"><option value="415">Fe415</option><option value="500">Fe500</option><option value="550">Fe550</option></select></label></div>
+    <details class="form-advanced" id="projectSettings"><summary>Project settings: seismic screening and rates</summary><div class="grid"><label>Seismic zone<select id="seismicZone"><option value="Unspecified">Not assessed</option><option value="II">Zone II</option><option value="III">Zone III</option><option value="IV">Zone IV</option><option value="V">Zone V</option></select></label><label>Concrete ₹/Cum<input id="rc" type="number" min="0"></label><label>Shuttering ₹/Sqm<input id="rs" type="number" min="0"></label><label>Steel ₹/kg<input id="rk" type="number" min="0"></label></div></details>
     <div class="grid" style="grid-template-columns:1fr 1fr;margin:10px 0">
       <label style="grid-column:1/-1">Find member<input id="search" type="search" placeholder="Search marks and dimensions"></label>
       <label>Sort by<select id="sort"><option value="index">Schedule order</option><option value="mark">Mark</option><option value="size">Size</option><option value="nos">Member count</option><option value="steel">Steel weight</option></select></label>
@@ -114,6 +134,15 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <div class="row"><button class="btn" id="impProj" title="Import and replace from a project JSON file">Open JSON</button><button class="btn" id="expProj" title="Export all members and settings to project JSON">Save JSON</button><button class="btn" id="shareProj" title="Copy a link containing this project">Share link</button><input type="file" id="projectFile" accept=".json,application/json" hidden></div>
     <div class="row"><button class="btn" id="imp">Import CSV</button><button class="btn" id="exp">Copy CSV</button><button class="btn" id="reset">Reset all</button><input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
     <h2>Member details</h2>
+    <section id="smartInput" aria-label="Describe your member">
+      <h2>Describe your member</h2>
+      <label for="memberDescription">Describe the geometry and reinforcement
+        <div id="smartEntry"><input id="memberDescription" type="text" maxlength="300" autocomplete="off" placeholder="e.g. 5 m beam 300×600 M25"><button class="btn" id="parseMember" type="button">Fill form</button></div>
+      </label>
+      <div id="smartStatus" aria-live="polite">Values you do not mention stay at Auto/default.</div>
+      <div id="smartChips" aria-label="What I understood"></div>
+      <small class="smart-auto-note">Teaching and screening aid only — not for certified design or fabrication.</small>
+    </section>
     <div class="grid" id="form"></div>
   </aside>
   <main id="view">
@@ -143,8 +172,8 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 <section id="assignmentSheet"></section>
 <script>
 const FIELDS={
-beam:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm), left end'],['D2','Depth at right end (mm, 0 = same)'],['L','Length L (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['wu','Factored full-span UDL wᵤ (kN/m; 0 = off)'],['ds','Monolithic slab depth (mm)'],['#','Reinforcement'],['auto','Auto bar nos: 1 = from dimensions, 0 = manual'],['astB','Bottom steel required (mm², 0 = use nos)'],['astT','Top steel required (mm², 0 = use nos)'],['topN','Top bars (nos)'],['topD','Top dia (mm)'],['top2N','Top layer 2 (nos)'],['top2D','Top layer 2 dia (mm)'],['top2Cut','Top layer 2 stops from support (mm, 0 = full)'],['exN','Support top steel per end (nos)'],['exD','Support top steel dia (mm)'],['exLen','Support top steel length (mm)'],['anc','Extra anchorage each end (mm)'],['bentN','Bottom bars bent up (nos)'],['bentX','Bend start from support (mm)'],['botN','Bottom bars (nos)'],['botD','Bottom dia (mm)'],['bot2N','Bottom layer 2 (nos)'],['bot2D','Bottom layer 2 dia (mm)'],['bot2Cut','Bottom layer 2 stops from support (mm, 0 = full)'],['sideN','Side bars per face (nos)'],['sideD','Side dia (mm)'],['stD','Stirrup dia (mm)'],['legs','Stirrup legs (2 or 4)'],['s1','Spacing, support zones (mm)'],['s2','Spacing, mid zone (mm)']],
-col:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm)'],['H','Height H (mm)'],['shape','Section: 0 rect, 1 circular (D = dia)'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Reinforcement'],['auto','Auto bar nos: 1 = from dimensions, 0 = manual'],['pc','Steel % of gross area (auto, min 0.8)'],['vN','Vertical bars (nos)'],['vD','Vertical dia (mm)'],['lap','Lap length (× dia)'],['stD','Tie dia (mm)'],['s','Tie spacing (mm)']],
+beam:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm), left end'],['D2','Depth at right end (mm, 0 = same)'],['L','Length L (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['wu','Factored full-span UDL wᵤ (kN/m; 0 = off)'],['ds','Monolithic slab depth (mm)'],['#','Reinforcement'],['auto','Reinforcement count mode'],['astB','Bottom steel required (mm², 0 = use nos)'],['astT','Top steel required (mm², 0 = use nos)'],['topN','Top bars (nos)'],['topD','Top dia (mm)'],['top2N','Top layer 2 (nos)'],['top2D','Top layer 2 dia (mm)'],['top2Cut','Top layer 2 stops from support (mm, 0 = full)'],['exN','Support top steel per end (nos)'],['exD','Support top steel dia (mm)'],['exLen','Support top steel length (mm)'],['anc','Extra anchorage each end (mm)'],['bentN','Bottom bars bent up (nos)'],['bentX','Bend start from support (mm)'],['botN','Bottom bars (nos)'],['botD','Bottom dia (mm)'],['bot2N','Bottom layer 2 (nos)'],['bot2D','Bottom layer 2 dia (mm)'],['bot2Cut','Bottom layer 2 stops from support (mm, 0 = full)'],['sideN','Side bars per face (nos)'],['sideD','Side dia (mm)'],['stD','Stirrup dia (mm)'],['legs','Stirrup legs'],['s1','Spacing, support zones (mm)'],['s2','Spacing, mid zone (mm)']],
+col:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm)'],['H','Height H (mm)'],['shape','Cross-section'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Reinforcement'],['auto','Reinforcement count mode'],['pc','Steel % of gross area (auto, min 0.8)'],['vN','Vertical bars (nos)'],['vD','Vertical dia (mm)'],['lap','Lap length (× dia)'],['stD','Tie dia (mm)'],['s','Tie spacing (mm)']],
 wall:[['#','Geometry'],['id','Mark','t'],['L','Length L (mm)'],['H','Stem height H (mm)'],['t','Stem thickness (mm)'],['B','Base width B (mm)'],['T','Base thickness (mm)'],['Lt','Toe length (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Stem reinforcement'],['v1D','Earth face vertical dia'],['v1S','Earth face vertical spacing'],['v2D','Front face vertical dia'],['v2S','Front face vertical spacing'],['hD','Horizontal dia (each face)'],['hS','Horizontal spacing'],['#','Base reinforcement'],['btD','Transverse dia (top and bottom)'],['btS','Transverse spacing'],['blD','Longitudinal dia (top and bottom)'],['blS','Longitudinal spacing']]};
 const DEF={
 beam:{id:'B1',b:300,D:600,L:5000,c:25,nos:1,wu:0,ds:0,topN:3,topD:16,top2N:0,top2D:16,top2Cut:0,botN:3,botD:20,bot2N:0,bot2D:20,bot2Cut:0,exN:0,exD:16,exLen:1500,anc:0,bentN:0,bentX:600,D2:0,auto:1,astB:0,astT:0,sideN:0,sideD:12,stD:8,legs:2,s1:150,s2:200},
@@ -156,6 +185,17 @@ const SCHEDULE_FIELDS={beam:['b','D','D2','L'],col:['b','D','H'],wall:['L','H','
 FIELDS.foot=FIELDS.slab=[['#','Geometry'],['id','Mark','t'],['L','Length L (mm)'],['B','Width B (mm)'],['T','Thickness (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Bottom mesh'],['bxD','Bars parallel to L, dia (mm)'],['bxS','Spacing (mm)'],['byD','Bars parallel to B, dia (mm)'],['byS','Spacing (mm)'],['#','Top mesh (dia 0 = none)'],['txD','Bars parallel to L, dia (mm)'],['txS','Spacing (mm)'],['tyD','Bars parallel to B, dia (mm)'],['tyS','Spacing (mm)']];
 DEF.foot={id:'F1',L:1800,B:1800,T:450,c:50,nos:1,bxD:12,bxS:150,byD:12,byS:150,txD:0,txS:150,tyD:0,tyS:150};
 DEF.slab={id:'S1',L:4000,B:3000,T:150,c:20,nos:1,bxD:10,bxS:150,byD:8,byS:200,txD:8,txS:200,tyD:8,tyS:200};
+const FORM_ADVANCED={
+ beam:new Set(['D2','wu','ds','astB','astT','top2N','top2D','top2Cut','exN','exD','exLen','anc','bentN','bentX','bot2N','bot2D','bot2Cut','sideN','sideD','legs']),
+ col:new Set(['shape','pc','lap']),
+ wall:new Set(['v2D','v2S','hD','hS','btD','btS','blD','blS']),
+ foot:new Set(['txD','txS','tyD','tyS']),
+ slab:new Set(['txD','txS','tyD','tyS'])
+};
+const FORM_CHOICES={
+ shape:[['0','Rectangular'],['1','Circular']],
+ legs:[['2','2 legs'],['4','4 legs']]
+};
 const PRESETS={
  'ss-beam':{title:'Simply supported beam',type:'beam',member:{...DEF.beam,id:'B-SS',b:250,D:450,L:5000,c:25,auto:0,topN:2,topD:12,botN:3,botD:16,top2N:0,bot2N:0,stD:8,s1:100,s2:150,wu:0},fields:['botN','botD','topN','topD','stD','s1','s2'],prompt:'Enter the bottom and top longitudinal bars and the two stirrup-zone spacings for this example.'},
  cantilever:{title:'Cantilever beam',type:'beam',member:{...DEF.beam,id:'B-CAN',b:250,D:450,L:2500,c:25,auto:0,topN:3,topD:16,botN:2,botD:12,exN:2,exD:16,exLen:1500,stD:8,s1:100,s2:150,wu:0},fields:['topN','topD','exN','exD','botN','botD','stD','s1','s2'],prompt:'Enter the top tension bars, support bars, bottom bars, and stirrup spacing for the cantilever example.'},
@@ -167,6 +207,8 @@ const LAY={'Bent-up bars':'main','Mesh bottom X':'main','Mesh bottom Y':'main','
 const CM={},snaps=[];
 const cm=h=>CM[h]||(CM[h]=new THREE.MeshLambertMaterial({color:h}));
 let S;
+const SMART_PARSER=window.RebarMemberParser;
+let smartTarget=null,smartParsed=null,smartInitialGrades=null;
 try{S=JSON.parse(localStorage.getItem('rcc3d_v1'))}catch(e){}
 if(!S||!S.data)S={type:'beam',sel:{beam:0,col:0,wall:0},data:{beam:[{...DEF.beam}],col:[{...DEF.col}],wall:[{...DEF.wall}]}};
 S.cfg={fck:25,fy:500,seismicZone:'Unspecified',rc:0,rs:0,rk:0,...S.cfg};S.sel=S.sel||{};for(const k in DEF){S.data[k]=(S.data[k]||[{...DEF[k]}]).map(m=>({...DEF[k],auto:0,...m}));if(S.sel[k]==null)S.sel[k]=0}
@@ -256,7 +298,7 @@ function pathProfile(points){
   const segments=points.slice(1).map((p,i)=>fmt(Math.hypot(p[0]-points[i][0],p[1]-points[i][1]),0));
   return {profile:'Bent-up (BU)',dims:`Centerline segments ${segments.join(' + ')} mm`};
 }
-function calc(type,m){if(validate(type,m).e.length)return {conc:0,shut:0,bars:[],kg:0,bad:true};m=eff(type,m);
+function calc(type,m){if(validate(type,m).e.length)return {conc:0,shut:0,bars:[],kg:0,bad:true,bbsMode:m.bbsMode||'estimate',bbsReady:false,bbsMissing:[]};m=eff(type,m);
   const bars=[],add=(name,d,n,len,layer,profile='Straight (ST)',dims=`Cut length ${fmt(len,0)} mm`)=>{if(+d>0&&n>0)bars.push({name,d:+d,n,len,layer,profile,dims})};
   let conc,shut;if(type==='foot'||type==='slab'){const q=plate(m,type,add);conc=q.conc;shut=q.shut}else
   if(type==='beam'){
@@ -279,15 +321,21 @@ function calc(type,m){if(validate(type,m).e.length)return {conc:0,shut:0,bars:[]
     add('Base transverse, top+bottom',btD,2*cnt(L-2*c,btS),B-2*c,'main');
     add('Base longitudinal, top+bottom',blD,2*cnt(B-2*c,blS),L-2*c,'sec');
   }
-  bars.forEach(r=>{r.col=COL[r.name];r.tot=r.n*r.len/1000;r.kg=r.d*r.d*0.00617*r.tot});
+  const bbsMode=m.bbsMode==='drawing'?'drawing':'estimate',bbsDetails=m.bbsDetails||{};
+  const bbsMissing=bbsMode==='drawing'?bars.filter(b=>{const d=bbsDetails[b.name];return !String(d?.shapeCode??'').trim()||!String(d?.dimensions??'').trim()||!Number.isFinite(Number(d?.cutLength))||!(Number(d?.cutLength)>0)}).map(b=>b.name):[];
+  const bbsReady=bbsMode==='drawing'&&bars.length>0&&bbsMissing.length===0;
+  if(bbsReady)bars.forEach(b=>{const d=bbsDetails[b.name];b.len=Number(d.cutLength);b.profile=String(d.shapeCode).trim();b.dims=String(d.dimensions).trim();b.source='Drawing'});
+  bars.forEach(r=>{r.source=r.source||'Estimate';r.col=COL[r.name];r.tot=r.n*r.len/1000;r.kg=r.d*r.d*0.00617*r.tot});
   const kg=bars.reduce((a,r)=>a+r.kg,0);
-  return {conc,shut,bars,kg}}
+  return {conc,shut,bars,kg,bbsMode,bbsReady,bbsMissing}}
 // IS 2502 / SP 34: outer dims, 135° hooks 10d (min 75 mm), bend deductions 90°=2d, 135°=3d
 const stirLen=(b,D,c,d)=>2*((b-2*c)+(D-2*c))+2*Math.max(10*d,75)-4*2*d-2*3*d;
 function workedCalculation(type,m,bar){
   const d=bar.d,n=bar.n,len=bar.len;
   let cut='';
-  if(bar.name==='Stirrups'||bar.name==='Inner stirrups'||bar.name==='Ties'){
+  if(bar.source==='Drawing'){
+    cut=`Shape/profile ${bar.profile}; dimensions ${bar.dims}; cut length ${fmt(len,0)} mm entered from the approved drawing. Confirm drawing revision and bar-group correspondence.`;
+  }else if(bar.name==='Stirrups'||bar.name==='Inner stirrups'||bar.name==='Ties'){
     const width=bar.name==='Inner stirrups'?(m.b-2*m.c)/2+2*m.c:m.b;
     if(type==='col'&&+m.shape===1){
       const centreline=Math.PI*(m.D-2*m.c-m.stD);
@@ -465,6 +513,172 @@ function clampM(t,m){const r={...m};for(const k in RG)if(k in r){const v=+r[k]||
 const nosOf=m=>Math.max(+m.nos||1,1);
 
 /* ---------- UI ---------- */
+function smartMember(){
+  if(!smartTarget)return null;
+  const rows=S.data[smartTarget.type]||[];
+  if(rows[smartTarget.index]?.id===smartTarget.id)return rows[smartTarget.index];
+  const index=rows.findIndex(member=>member.id===smartTarget.id);
+  if(index<0)return null;
+  smartTarget.index=index;
+  return rows[index];
+}
+function smartFieldName(key,type=smartTarget?.type||S.type){
+  return {
+    b:'width',D:'depth',D2:'right-end depth',L:type==='beam'?'span':'length',H:'height',B:'width',T:'thickness',t:'stem thickness',Lt:'toe length',c:'cover',
+    botN:'bottom bars',botD:'bottom bar dia',topN:'top bars',topD:'top bar dia',stD:'tie/stirrup dia',s1:'support spacing',s2:'midspan spacing',s:'tie spacing',
+    vN:'vertical bars',vD:'vertical bar dia',bxD:'main bar dia',bxS:'main spacing',byD:'distribution bar dia',byS:'distribution spacing',
+    txD:'top main bar dia',txS:'top main spacing',tyD:'top distribution bar dia',tyS:'top distribution spacing',
+    v1D:'earth-face bar dia',v1S:'earth-face spacing',v2D:'front-face bar dia',v2S:'front-face spacing',hD:'horizontal bar dia',hS:'horizontal spacing',
+    btD:'base transverse dia',btS:'base transverse spacing',blD:'base longitudinal dia',blS:'base longitudinal spacing'
+  }[key]||key;
+}
+function smartFieldValue(key,value){
+  if(/N$/.test(key))return `${value} nos`;
+  if(key==='shape')return value===1?'circular':'rectangular';
+  return `${value} mm`;
+}
+function renderSmartChips(){
+  const target=smartMember(),parsed=smartParsed;
+  $('#fckAuto').hidden=!target||!parsed||parsed.fck!=null;
+  $('#fyAuto').hidden=!target||!parsed||parsed.fy!=null;
+  if(!target||!parsed){$('#smartChips').innerHTML='';return}
+  const typeNames={beam:'Beam',col:'Column',slab:'Slab',foot:'Footing',wall:'Retaining wall'};
+  const chips=smartTarget.showMemberChip===false?[]:[{key:'member',label:typeNames[smartTarget.type]}];
+  const fields=parsed.fields||{};
+  const used=new Set();
+  const pair=(a,b,label)=>{
+    if(fields[a]!=null&&fields[b]!=null){
+      chips.push({key:`${a},${b}`,label:`${fields[a]} × ${fields[b]} mm ${label}`});
+      used.add(a);used.add(b);
+    }
+  };
+  if(smartTarget.type==='beam'||smartTarget.type==='col')pair('b','D','section');
+  else if(smartTarget.type==='slab'||smartTarget.type==='foot')pair('L','B','plan');
+  for(const key of SMART_PARSER.MEMBER_FIELDS[smartTarget.type]){
+    if(used.has(key)||fields[key]==null)continue;
+    chips.push({key,label:`${smartFieldName(key)} ${smartFieldValue(key,fields[key])}`});
+  }
+  if(parsed.support)chips.push({key:'support',label:parsed.support.replaceAll('_',' ')});
+  if(parsed.fck!=null)chips.push({key:'fck',label:`M${parsed.fck}`});
+  if(parsed.fy!=null)chips.push({key:'fy',label:`Fe${parsed.fy}`});
+  $('#smartChips').innerHTML=chips.map(chip=>`<button class="smart-chip" type="button" data-smart-remove="${escapeHTML(chip.key)}" aria-label="Remove ${escapeHTML(chip.label)}">${escapeHTML(chip.label)} <span aria-hidden="true">×</span></button>`).join('');
+}
+function smartFollowUp(missing){
+  const order=smartTarget?.type==='beam'?['L','b','D']:missing;
+  const key=order.find(field=>missing.includes(field))||missing[0];
+  const prompts={L:'the span',b:'the width',D:'the depth',H:'the height',B:'the width',T:'the thickness',t:'the stem thickness'};
+  return key?`What's ${prompts[key]||`the ${smartFieldName(key)}`}?`:'';
+}
+async function submitMemberDescription(){
+  const input=$('#memberDescription'),button=$('#parseMember'),text=input.value.trim();
+  if(!text){$('#smartStatus').textContent='Enter a short member description first.';input.focus();return}
+  if(text.length>300){$('#smartStatus').textContent='Descriptions must be 300 characters or fewer.';return}
+  const pending=smartTarget?.missingEssential?.length?smartTarget:null;
+  const ruleText=pending?`${pending.type} ${text}`:text;
+  const rule=SMART_PARSER.parseRuleInput(ruleText);
+  const validatedRule=SMART_PARSER.validateParsed(rule.values);
+  let shouldUseLLM=rule.unknownWords.length>0||validatedRule.missingEssential.length>0;
+  if(pending&&!rule.unknownWords.length){
+    const fields={...smartParsed.fields};
+    for(const key of SMART_PARSER.MEMBER_FIELDS[pending.type]){
+      if(validatedRule.values.fields[key]!=null)fields[key]=validatedRule.values.fields[key];
+    }
+    const preflight=SMART_PARSER.validateParsed({...smartParsed,...validatedRule.values,member:pending.type,fields});
+    shouldUseLLM=SMART_PARSER.findEssentialFields(preflight.values).length>0;
+  }
+  let llmResponse=null,serviceFailed=false;
+  if(shouldUseLLM){
+    button.disabled=true;button.textContent='Reading…';$('#smartStatus').textContent='Reading the description. You can still edit the form.';
+    try{
+      const response=await fetch('/api/parse',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text})});
+      if(!response.ok)throw new Error('Language parsing unavailable');
+      llmResponse=await response.json();
+      if(llmResponse?.error)throw new Error('Language parsing unavailable');
+    }catch(error){serviceFailed=true}
+    finally{button.disabled=false;button.textContent='Fill form'}
+  }
+  let parsed=SMART_PARSER.mergeParsed(rule,llmResponse);
+  let type=pending?.type||parsed.values.member;
+  if(pending&&type){
+    const checked=SMART_PARSER.validateParsed({...parsed.values,member:type});
+    parsed={...parsed,...checked,values:checked.values,warnings:[...parsed.warnings,...checked.warnings]};
+  }
+  if(!type){
+    if(!pending){smartTarget=null;smartParsed=null}
+    $('#smartStatus').textContent=serviceFailed
+      ?"Couldn't read that. Here's what I understood, please fill in the rest. What type of member is this?"
+      :'I could not identify the member type. Try beam, column, slab, footing, or retaining wall.';
+    renderSmartChips();return;
+  }
+  const target=pending?smartMember():null;
+  if(!target){
+    pushUndo();S.type=type;
+    const rows=S.data[type],prefix=DEF[type].id.replace(/\d+$/,'');let suffix=rows.length+1,id;
+    do{id=prefix+suffix++;}while(rows.some(member=>String(member.id)===id));
+    const member={...DEF[type],id};rows.push(member);S.sel[type]=rows.length-1;
+    smartTarget={type,index:rows.length-1,id,member,defaults:{...DEF[type]},providedFields:new Set(),missingEssential:[],showMemberChip:true};
+    smartInitialGrades={fck:S.cfg.fck,fy:S.cfg.fy};
+    smartParsed=SMART_PARSER.emptyParsed();smartParsed.member=type;
+  }else{
+    pushUndo();S.type=type;S.sel[type]=smartTarget.index;
+  }
+  const previous=pending?smartParsed:SMART_PARSER.emptyParsed();
+  const fields={...previous.fields};
+  for(const key of SMART_PARSER.MEMBER_FIELDS[type]){
+    if(parsed.values.fields[key]!=null)fields[key]=parsed.values.fields[key];
+  }
+  const combined=SMART_PARSER.validateParsed({
+    ...previous,...parsed.values,member:type,fields,
+    support:parsed.values.support??previous.support,
+    fck:parsed.values.fck??previous.fck,
+    fy:parsed.values.fy??previous.fy
+  });
+  const member=smartMember();
+  if(!member){$('#smartStatus').textContent='The parsed member is no longer in the schedule. Please describe it again.';return}
+  for(const key of SMART_PARSER.MEMBER_FIELDS[type]){
+    if(combined.values.fields[key]!=null)member[key]=combined.values.fields[key];
+  }
+  if(combined.values.fck!=null)S.cfg.fck=combined.values.fck;
+  if(combined.values.fy!=null)S.cfg.fy=combined.values.fy;
+  smartParsed=combined.values;
+  smartTarget.providedFields=new Set(SMART_PARSER.MEMBER_FIELDS[type].filter(key=>combined.values.fields[key]!=null));
+  smartTarget.missingEssential=SMART_PARSER.findEssentialFields(combined.values);
+  refresh(true);renderSmartChips();save();
+  const followUp=smartFollowUp(smartTarget.missingEssential);
+  const warnings=[...parsed.warnings,...combined.warnings];
+  const status=serviceFailed
+    ?"Couldn't read that. Here's what I understood, please fill in the rest."
+    :warnings.length?`Some values were skipped: ${warnings.join(' ')}`
+    :smartTarget.missingEssential.length?'What I understood is shown below. '+followUp
+    :'What I understood is shown below. Review the fields and adjust anything needed.';
+  const note=combined.values.notes?` Note: ${combined.values.notes}`:'';
+  $('#smartStatus').textContent=`${status}${followUp&&!status.includes(followUp)?' '+followUp:''}${note}`;
+  input.value='';
+}
+function removeSmartChip(key){
+  const target=smartMember();
+  if(!target||!smartParsed)return;
+  pushUndo();
+  if(key==='member'){
+    for(const field of smartTarget.providedFields)target[field]=smartTarget.defaults[field];
+    if(smartInitialGrades){S.cfg.fck=smartInitialGrades.fck;S.cfg.fy=smartInitialGrades.fy}
+    smartParsed=SMART_PARSER.emptyParsed();smartParsed.member=smartTarget.type;
+    smartTarget.providedFields.clear();
+    smartTarget.showMemberChip=false;
+  }else if(key==='fck'||key==='fy'){
+    S.cfg[key]=smartInitialGrades?.[key]??S.cfg[key];smartParsed[key]=null;
+  }else if(key==='support')smartParsed.support=null;
+  else{
+    for(const field of key.split(',')){
+      target[field]=smartTarget.defaults[field];
+      smartParsed.fields[field]=null;
+      smartTarget.providedFields.delete(field);
+    }
+  }
+  smartTarget.missingEssential=SMART_PARSER.findEssentialFields(smartParsed);
+  save();refresh(true);renderSmartChips();
+  $('#smartStatus').textContent='Removed from the understood values; the form uses its default for that input.';
+}
 function renderTabs(){
   $('#tabs').innerHTML=Object.keys(NAMES).map(k=>`<button class="${k===S.type?'on':''}" data-t="${k}">${PL[k]}</button>`).join('')}
 function size(t,m){const show=k=>fmt(toDisplay(m[k],k),displayUnits==='in'?2:0);return t==='beam'?`${show('b')}×${show('D')}×${show('L')} ${displayUnits}`:t==='col'?`${show('b')}×${show('D')}×${show('H')} ${displayUnits}`:t==='wall'?`${show('L')} × ${show('H')} ${displayUnits}`:`${show('L')}×${show('B')}×${show('T')} ${displayUnits}`}
@@ -489,8 +703,29 @@ function renderList(){
   $('#listPage').textContent=`${schedulePage+1} / ${pages}`;$('#listPrev').disabled=schedulePage===0;$('#listNext').disabled=schedulePage>=pages-1;
 }
 function renderForm(){
-  const m=mem();
-  $('#form').innerHTML=FIELDS[S.type].map(f=>f[0]==='#'?`<h3>${f[1]}</h3>`:`<label>${escapeHTML(fieldLabel(f))}<input data-k="${f[0]}" ${f[2]==='t'?'type="text"':'type="number" min="0" step="any"'} value="${escapeHTML(f[2]==='t'?m[f[0]]??0:toDisplay(m[f[0]]??0,f[0]))}"></label>`).join('')}
+  const m=mem(),advanced=FORM_ADVANCED[S.type],sections=[],isSmartTarget=smartTarget&&smartTarget.type===S.type&&smartMember()===m;
+  let section={title:'',basic:[],advanced:[]};
+  const fieldHTML=f=>{
+    const [key]=f,value=m[key]??(f[2]==='t'?'':0),isAuto=isSmartTarget&&key!=='id'&&!smartTarget.providedFields.has(key),choices=key==='auto'
+      ?(S.type==='col'?[['0','Manual bar count'],['1','Estimate from steel %']]:[['0','Use entered bar counts'],['1','Estimate from required steel area']])
+      :FORM_CHOICES[key];
+    const control=choices
+      ?`<select data-k="${key}" class="${isAuto?'auto':''}">${choices.map(([v,label])=>`<option value="${v}" ${+value===+v?'selected':''}>${label}</option>`).join('')}</select>`
+      :`<input data-k="${key}" class="${isAuto?'auto':''}" ${f[2]==='t'?'type="text"':'type="number" min="0" step="any"'} value="${escapeHTML(f[2]==='t'?value:toDisplay(value,key))}">`;
+    return `<label>${escapeHTML(fieldLabel(f))}${isAuto?'<small class="smart-auto-note">Auto/default</small>':''}${control}</label>`;
+  };
+  for(const f of FIELDS[S.type]){
+    if(f[0]==='#'){
+      if(section.title||section.basic.length||section.advanced.length)sections.push(section);
+      section={title:f[1],basic:[],advanced:[]};
+    }else section[advanced.has(f[0])?'advanced':'basic'].push(f);
+  }
+  sections.push(section);
+  const basicHTML=sections.map(s=>s.basic.length?`<h3>${escapeHTML(s.title)}</h3>${s.basic.map(fieldHTML).join('')}`:'').join('');
+  const advancedHTML=sections.map(s=>s.advanced.length?`<h3>${escapeHTML(s.title)}</h3>${s.advanced.map(fieldHTML).join('')}`:'').join('');
+  const count=[...advanced].filter(key=>FIELDS[S.type].some(f=>f[0]===key)).length;
+  $('#form').innerHTML=basicHTML+(advancedHTML?`<details class="form-advanced"><summary>More detailing options (${count})</summary><div class="grid">${advancedHTML}</div></details>`:'');
+}
 function table(rows,head){return `<div class="scroll"><table><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`}
 function assignmentChecks(){
   const challenge=document.body.classList.contains('challenge-mode');
@@ -502,9 +737,20 @@ function renderQty(){
   const t=S.type,m=mem(),r=calc(t,m),n=nosOf(m),V=validate(t,m);
   $('#qtitle').textContent=`${NAMES[t]} ${m.id}`;
   $('#legend').innerHTML=r.bars.map(b=>`<span><i style="background:${b.col}"></i>${b.name}, ${b.d} mm</span>`).join('');
-  const rows=r.bars.map(b=>`<tr><td><i class="sw" style="background:${b.col}"></i>${b.name}</td><td>${b.d}</td><td>${b.n}</td><td>${fmt(b.len/1000,3)}</td><td>${fmt(b.tot,3)}</td><td>${fmt(b.kg,3)}</td></tr>`).join('');
+  const rows=r.bars.map(b=>`<tr><td><i class="sw" style="background:${b.col}"></i>${b.name}</td><td>${b.d}</td><td>${b.n}</td><td>${fmt(b.len/1000,3)}</td><td>${fmt(b.tot,3)}</td><td>${fmt(b.kg,3)}</td><td>${b.source}</td></tr>`).join('');
+  const bbsDetails=m.bbsDetails||{},bbsRows=r.bars.map(b=>{
+    const d=bbsDetails[b.name]||{};
+    return `<tr><td>${escapeHTML(b.name)} · ${b.n} × ${b.d} mm</td><td><input data-bbs-key="${escapeHTML(b.name)}" data-bbs-field="shapeCode" aria-label="${escapeHTML(b.name)} drawing shape code" type="text" value="${escapeHTML(d.shapeCode||'')}"></td><td><input data-bbs-key="${escapeHTML(b.name)}" data-bbs-field="dimensions" aria-label="${escapeHTML(b.name)} drawing dimensions" type="text" value="${escapeHTML(d.dimensions||'')}"></td><td><input data-bbs-key="${escapeHTML(b.name)}" data-bbs-field="cutLength" aria-label="${escapeHTML(b.name)} drawing cut length in millimetres" type="number" min="1" step="any" value="${escapeHTML(d.cutLength??'')}"></td></tr>`;
+  }).join('');
+  const bbsStatus=m.bbsMode==='drawing'
+    ?r.bbsReady?'<div class="ck"><b>Drawing values applied</b> All bar groups have a shape/profile, dimensions, and cut length. Check them against the approved drawing revision.</div>'
+      :r.bars.length?`<div class="ck bad"><b>Drawing BBS incomplete</b> Missing details for ${r.bbsMissing.map(escapeHTML).join(', ')}. Displayed cut lengths and steel quantities remain estimates until all groups are complete.</div>`
+        :'<div class="ck bad"><b>No bar groups available</b> Fix member inputs and define reinforcement before entering drawing details.</div>'
+    :'<div class="ck"><b>Calculated estimate</b> Lengths use simplified app assumptions, not fabrication-ready detailing.</div>';
+  const bbsEditor=`<section class="bbs-editor"><h2>BBS cut-length source</h2><label>Source<select data-bbs-mode><option value="estimate" ${m.bbsMode==='drawing'?'':'selected'}>Calculated estimate</option><option value="drawing" ${m.bbsMode==='drawing'?'selected':''}>Enter values from approved drawings</option></select></label><p>Drawing entries update the schedule and steel weight only; they do not validate or reshape the 3D cage.</p>${bbsStatus}${m.bbsMode==='drawing'?`${bbsRows?`<p>Enter the shape/profile reference, dimensions, and cut length for every listed bar group. Lengths are in millimetres.</p>${table(bbsRows,['Bar group','Shape code / profile','Drawing dimensions (mm)','Cut length (mm)'])}`:''}`:''}</section>`;
   const memberResults=`<div class="kv"><span>Concrete per member (Cum)</span><span>${fmt(r.conc,2)}</span><span>Shuttering per member (Sqm)</span><span>${fmt(r.shut,2)}</span><span>Steel per member (kg)</span><span>${fmt(r.kg,3)}</span><span>Steel intensity (kg/Cum)</span><span>${fmt(r.conc?r.kg/r.conc:0,2)}</span><span>Nos of members</span><span>${n}</span><span>Total for ${n} nos: concrete (Cum) / steel (kg)</span><span>${fmt(r.conc*n,2)} / ${fmt(r.kg*n,3)}</span></div>`
-   +table(rows,['Bar (per member)','Dia (mm)','Nos','Cut length (m)','Total length (m)','Weight (kg)'])
+   +table(rows,['Bar (per member)','Dia (mm)','Nos','Cut length (m)','Total length (m)','Weight (kg)','Source'])
+   +bbsEditor
    +`<details id="worked"><summary>Worked calculations — cut length, total length, and steel weight</summary><p>These are the app’s transparent calculation assumptions, not fabrication instructions. Check official clauses and approved drawings.</p>${r.bars.map(b=>workedCalculation(t,m,b)).join('')}</details>`;
   {const ef=eff(t,m),au=(+m.auto&&(t==='beam'||t==='col'))?`<div class="ck"><b>Auto</b> ${t==='beam'?`bottom ${ef.botN}Ø${ef.botD}${ef.bot2N?` + ${ef.bot2N}Ø${ef.bot2D}`:''}, top ${ef.topN}Ø${ef.topD}${ef.top2N?` + ${ef.top2N}Ø${ef.top2D}`:''}, side ${ef.sideN} per face Ø${ef.sideD}`:`${ef.vN} vertical bars Ø${ef.vD}`}</div>`:'';
    const labelFor=k=>FIELDS[t].find(f=>f[0]===k)?.[1]||k;
@@ -518,9 +764,9 @@ function renderQty(){
    const auto=au?`<h2>Calculated reinforcement</h2>${au}`:'';
    const checkHtml=status+seismic+auto+beamLoadHTML(t,m)+checks(t,m).map(c=>`<div class="ck ${c.ok===false?'bad':''}"><b>${c.ok===null?'Info':c.screen?(c.ok?'Screen met':'Screen not met'):c.ok?'Pass':'Check'}</b> ${escapeHTML(c.txt)}</div>`).join('');
    $('#qsel').innerHTML=`<div id="checksPanel">${checkHtml}</div><div id="resultsPanel">${memberResults}</div>`;
-  document.querySelectorAll('#form input').forEach(i=>{i.classList.toggle('bad',V.k[i.dataset.k]==='e');i.classList.toggle('warn',V.k[i.dataset.k]==='w');const k=i.dataset.k,ov=+m.auto&&ef[k]!==undefined&&+ef[k]!==+m[k];i.classList.toggle('auto',!!ov);i.title=ov?`Auto value in use: ${ef[k]}`:''})}
+  document.querySelectorAll('#form [data-k]').forEach(i=>{i.classList.toggle('bad',V.k[i.dataset.k]==='e');i.classList.toggle('warn',V.k[i.dataset.k]==='w');const k=i.dataset.k,ov=+m.auto&&ef[k]!==undefined&&+ef[k]!==+m[k];i.classList.toggle('auto',!!ov);i.title=ov?`Auto value in use: ${ef[k]}`:''})}
   const tot={},byDia={},badL=[],bb=[];let C=0,K=0,SH=0;
-  for(const ty in S.data)for(const x of S.data[ty]){const q=calc(ty,x),k=nosOf(x);q.bars.forEach(b=>bb.push([`${NAMES[ty]} ${x.id}`,b.name,b.profile,b.dims,b.d,b.n,k,b.n*k,b.len/1000,b.tot*k,b.kg*k]));if(q.bad)badL.push(`${NAMES[ty]} ${x.id}`);
+  for(const ty in S.data)for(const x of S.data[ty]){const q=calc(ty,x),k=nosOf(x);q.bars.forEach(b=>bb.push([`${NAMES[ty]} ${x.id}`,b.name,b.profile,b.dims,b.d,b.n,k,b.n*k,b.len/1000,b.tot*k,b.kg*k,b.source]));if(q.bad)badL.push(`${NAMES[ty]} ${x.id}`);
     tot[ty]=tot[ty]||{c:0,s:0,k:0,n:0};tot[ty].c+=q.conc*k;tot[ty].s+=q.shut*k;tot[ty].k+=q.kg*k;tot[ty].n+=k;
     C+=q.conc*k;SH+=q.shut*k;K+=q.kg*k;
     q.bars.forEach(b=>{const e=byDia[b.d]=byDia[b.d]||{l:0,k:0};e.l+=b.tot*k;e.k+=b.kg*k})}
@@ -528,7 +774,7 @@ function renderQty(){
   const dd=Object.keys(byDia).map(Number).sort((a,b)=>a-b).map(d=>`<tr><td>${d}</td><td>${fmt(byDia[d].l,3)}</td><td>${fmt(byDia[d].k,3)}</td><td>${fmt(byDia[d].k/1000,3)}</td></tr>`).join('')+`<tr class="tot"><td>Total</td><td></td><td>${fmt(K,3)}</td><td>${fmt(K/1000,3)}</td></tr>`;
   $('#qall').innerHTML=(badL.length?`<div class="ck bad"><b>Excluded</b> ${badL.length} member(s) with input errors are not in these totals: ${badL.map(escapeHTML).join(', ')}</div>`:'')+table(tr,['Type (nos)','Concrete (Cum)','Shuttering (Sqm)','Steel (kg)'])
    +'<h2>Steel by diameter</h2>'+table(dd,['Dia (mm)','Length (m)','Weight (kg)','Weight (MT)'])
-   +'<h2>Bar bending schedule, all members</h2>'+table(bb.slice(0,200).map(r=>`<tr><td>${escapeHTML(r[0])}</td><td>${escapeHTML(r[1])}</td><td>${escapeHTML(r[2])}</td><td>${escapeHTML(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${fmt(r[8],3)}</td><td>${fmt(r[9],3)}</td><td>${fmt(r[10],3)}</td></tr>`).join(''),['Member','Bar','Profile (app ref)','Shape dimensions (mm)','Dia (mm)','Nos per member','Members','Total nos','Cut length (m)','Total length (m)','Weight (kg)'])+(bb.length>200?`<p style="color:var(--mute)">Showing 200 of ${bb.length} BBS rows. Copy summary exports all rows; the print report includes all.</p>`:'')+'<p>Profile references are descriptive app labels, not official IS 2502 shape codes. Confirm hooks, bend radii, anchorage, splice locations, and cutting lengths against issued drawings and site requirements.</p><h2>Wastage</h2>'+table(`<tr><td>Concrete (Cum)</td><td>${fmt(C,2)}</td><td>${fmt(C*.025,2)}</td><td>${fmt(C*1.025,2)}</td></tr><tr><td>Steel (MT)</td><td>${fmt(K/1000,3)}</td><td>${fmt(K*.05/1000,3)}</td><td>${fmt(K*1.05/1000,3)}</td></tr>`,['Item','Net','Wastage','Gross'])+'<h2>Estimated cost, net quantities at your rates</h2>'+table(`<tr><td>Concrete</td><td>${fmt(C,2)} Cum</td><td>${inr(S.cfg.rc)}</td><td>${inr(C*S.cfg.rc)}</td></tr><tr><td>Shuttering</td><td>${fmt(SH,2)} Sqm</td><td>${inr(S.cfg.rs)}</td><td>${inr(SH*S.cfg.rs)}</td></tr><tr><td>Steel</td><td>${fmt(K,3)} kg</td><td>${inr(S.cfg.rk)}</td><td>${inr(K*S.cfg.rk)}</td></tr><tr class="tot"><td>Total</td><td></td><td></td><td>${inr(C*S.cfg.rc+SH*S.cfg.rs+K*S.cfg.rk)}</td></tr>`,['Item','Quantity','Rate','Amount']);
+   +'<h2>Bar bending schedule, all members</h2>'+table(bb.slice(0,200).map(r=>`<tr><td>${escapeHTML(r[0])}</td><td>${escapeHTML(r[1])}</td><td>${escapeHTML(r[2])}</td><td>${escapeHTML(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${fmt(r[8],3)}</td><td>${fmt(r[9],3)}</td><td>${fmt(r[10],3)}</td><td>${escapeHTML(r[11])}</td></tr>`).join(''),['Member','Bar','Profile / shape code','Shape dimensions (mm)','Dia (mm)','Nos per member','Members','Total nos','Cut length (m)','Total length (m)','Weight (kg)','Source'])+(bb.length>200?`<p style="color:var(--mute)">Showing 200 of ${bb.length} BBS rows. Copy summary exports all rows; the print report includes all.</p>`:'')+'<p>App profile references are descriptive, not official IS 2502 shape codes. Drawing entries use the references, dimensions, and cut lengths supplied from approved drawings. Verify drawing revision and fabrication requirements.</p><h2>Wastage</h2>'+table(`<tr><td>Concrete (Cum)</td><td>${fmt(C,2)}</td><td>${fmt(C*.025,2)}</td><td>${fmt(C*1.025,2)}</td></tr><tr><td>Steel (MT)</td><td>${fmt(K/1000,3)}</td><td>${fmt(K*.05/1000,3)}</td><td>${fmt(K*1.05/1000,3)}</td></tr>`,['Item','Net','Wastage','Gross'])+'<h2>Estimated cost, net quantities at your rates</h2>'+table(`<tr><td>Concrete</td><td>${fmt(C,2)} Cum</td><td>${inr(S.cfg.rc)}</td><td>${inr(C*S.cfg.rc)}</td></tr><tr><td>Shuttering</td><td>${fmt(SH,2)} Sqm</td><td>${inr(S.cfg.rs)}</td><td>${inr(SH*S.cfg.rs)}</td></tr><tr><td>Steel</td><td>${fmt(K,3)} kg</td><td>${inr(S.cfg.rk)}</td><td>${inr(K*S.cfg.rk)}</td></tr><tr class="tot"><td>Total</td><td></td><td></td><td>${inr(C*S.cfg.rc+SH*S.cfg.rs+K*S.cfg.rk)}</td></tr>`,['Item','Quantity','Rate','Amount']);
   window._sum={tot,byDia,C,SH,K,bad:badL,bb}}
 const STOCK_LENGTH=12000;
 let cutPlan=null;
@@ -539,6 +785,12 @@ function renderCutPlan(plan){
   return `<h3>By diameter</h3>${summary?table(summary,['Dia (mm)','Pieces','Stock bars','Required length (m)','Waste (m)','Waste']):'<p>No valid reinforcement bars to optimize.</p>'}<h3>Cutting patterns</h3>${patterns?table(patterns,['Dia (mm)','Cuts per stock bar (mm)','Bars with pattern','Waste per bar (mm)']):'<p>No stock-bar patterns generated.</p>'}${plan.patterns.length>200?`<p>Showing 200 of ${plan.patterns.length} patterns. Copy the plan for the complete list.</p>`:''}${plan.oversized.length?`<h3>Pieces longer than stock</h3>${table(oversized,['Dia (mm)','Cut length (mm)','Pieces'])}<p>These pieces are not assigned. A designer must detail any splice or select longer stock.</p>`:''}<p>Estimate only: first-fit decreasing, no saw kerf or splice allowance. Verify stock availability and cut details before ordering.</p><button class="btn" id="copyCuts">Copy complete cut plan</button>`;
 }
 async function makeCutPlan(){
+  const incomplete=[];
+  for(const ty of Object.keys(NAMES))for(const member of S.data[ty]){
+    const result=calc(ty,member);
+    if(member.bbsMode==='drawing'&&(result.bad||!result.bbsReady))incomplete.push(`${NAMES[ty]} ${member.id}`);
+  }
+  if(incomplete.length)throw new Error(`Resolve member input errors and complete drawing-based BBS entries before optimizing cuts: ${incomplete.join(', ')}`);
   const pieces=new Map();
   for(const row of window._sum.bb){
     const dia=Number(row[4]),length=Math.ceil(Number(row[8])*1000-1e-8),count=Math.max(0,Math.floor(Number(row[7])||0));
@@ -622,9 +874,10 @@ function renderReport(){
     if(screen?.error)detail.push({ok:false,txt:`Structural screen: ${screen.error}`});
     memberChecks.push(`<tr><td>${escapeHTML(NAMES[ty])} ${escapeHTML(x.id)}</td><td>${errors.length?'Input error':detail.some(c=>c.ok===false)?'Check required':'No input errors'}</td><td>${[...errors.map(e=>`Input error: ${e}`),...detail.map(c=>`${c.ok===null?'Info':c.screen?(c.ok?'Screen met':'Screen not met'):c.ok?'Pass':'Check'}: ${c.txt}`)].map(escapeHTML).join('<br>')}</td></tr>`);
   }
-  const fullBbs=table(s.bb.map(r=>`<tr><td>${escapeHTML(r[0])}</td><td>${escapeHTML(r[1])}</td><td>${escapeHTML(r[2])}</td><td>${escapeHTML(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${fmt(r[8],3)}</td><td>${fmt(r[9],3)}</td><td>${fmt(r[10],3)}</td></tr>`).join(''),['Member','Bar','Profile (app ref)','Shape dimensions (mm)','Dia (mm)','Nos per member','Members','Total nos','Cut length (m)','Total length (m)','Weight (kg)']);
+  const fullBbs=table(s.bb.map(r=>`<tr><td>${escapeHTML(r[0])}</td><td>${escapeHTML(r[1])}</td><td>${escapeHTML(r[2])}</td><td>${escapeHTML(r[3])}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${fmt(r[8],3)}</td><td>${fmt(r[9],3)}</td><td>${fmt(r[10],3)}</td><td>${escapeHTML(r[11])}</td></tr>`).join(''),['Member','Bar','Profile / shape code','Shape dimensions (mm)','Dia (mm)','Nos per member','Members','Total nos','Cut length (m)','Total length (m)','Weight (kg)','Source']);
   const cutReport=cutPlan&&cutPlan.snapshot===stateSnapshot()?`<section class="report-section"><h2>12 m stock-bar cutting plan</h2>${renderCutPlan(cutPlan).replace(/<button class="btn" id="copyCuts">Copy complete cut plan<\/button>/,'')}</section>`:'';
-  $('#report').innerHTML=`<h1>RCC Schedule — Project Report</h1><p>Generated ${escapeHTML(new Date().toLocaleString())} · Concrete M${escapeHTML(S.cfg.fck)} · Steel Fe${escapeHTML(S.cfg.fy)} · Seismic zone ${escapeHTML(S.cfg.seismicZone)}</p><section class="report-section"><h2>Project quantities and cost at entered rates</h2>${$('#qall').innerHTML.replace(/<h2>Bar bending schedule, all members<\/h2>[\s\S]*?<p>Profile references are descriptive app labels, not official IS 2502 shape codes\. Confirm hooks, bend radii, anchorage, splice locations, and cutting lengths against issued drawings and site requirements\.<\/p>/,`<h2>Bar bending schedule, all members</h2>${fullBbs}<p>Profile references are descriptive app labels, not official IS 2502 shape codes. Confirm hooks, bend radii, anchorage, splice locations, and cutting lengths against issued drawings and site requirements.</p>`)}</section>${cutReport}<section class="report-section"><h2>Member-level detailing checks</h2>${table(memberChecks.join(''),['Member','Status','Input errors and detailing checks'])}<p>Detailing checks and UDL capacity screens are preliminary only, not a substitute for structural design review.</p></section>`;
+  const projectQuantities=$('#qall').innerHTML.replace(/<h2>Bar bending schedule, all members<\/h2>[\s\S]*?<h2>Wastage<\/h2>/,`<h2>Bar bending schedule, all members</h2>${fullBbs}<h2>Wastage</h2>`);
+  $('#report').innerHTML=`<h1>RCC Schedule — Project Report</h1><p>Generated ${escapeHTML(new Date().toLocaleString())} · Concrete M${escapeHTML(S.cfg.fck)} · Steel Fe${escapeHTML(S.cfg.fy)} · Seismic zone ${escapeHTML(S.cfg.seismicZone)}</p><section class="report-section"><h2>Project quantities and cost at entered rates</h2>${projectQuantities}</section>${cutReport}<section class="report-section"><h2>Member-level detailing checks</h2>${table(memberChecks.join(''),['Member','Status','Input errors and detailing checks'])}<p>Detailing checks and UDL capacity screens are preliminary only, not a substitute for structural design review.</p></section>`;
 }
 
 /* ---------- 3D ---------- */
@@ -1151,7 +1404,7 @@ $('#fck').value=S.cfg.fck;$('#fy').value=S.cfg.fy;$('#seismicZone').value=S.cfg.
 let settingsBefore=null,formBefore=null,scheduleBefore=null,liveTimer=0;
 document.addEventListener('focusin',e=>{
   if(e.target.matches('#fck,#fy,#seismicZone,#rc,#rs,#rk'))settingsBefore=stateSnapshot();
-  if(e.target.closest('#form input'))formBefore=stateSnapshot();
+  if(e.target.closest('#form [data-k]'))formBefore=stateSnapshot();
   if(e.target.matches('#list [data-edit]'))scheduleBefore=stateSnapshot();
 });
 ['fck','fy'].forEach(k=>$('#'+k).onchange=e=>{const before=settingsBefore||stateSnapshot();S.cfg[k]=+e.target.value;commitHistory(before);settingsBefore=null;save();renderQty()});
@@ -1176,7 +1429,26 @@ $('#assembly').onclick=()=>{
 $('#qsel').addEventListener('click',e=>{
   const b=e.target.closest('[data-field]');if(!b)return;
   const field=$(`#form [data-k="${CSS.escape(b.dataset.field)}"]`);
-  if(field){field.scrollIntoView({behavior:'smooth',block:'center'});field.focus();field.classList.add('bad');setTimeout(()=>field.classList.remove('bad'),900)}
+  if(field){
+    if(window.matchMedia('(max-width: 1100px)').matches){
+      $('#app').dataset.mobilePanel='input';
+      document.querySelectorAll('#mobileNav [data-panel]').forEach(button=>button.classList.toggle('on',button.dataset.panel==='input'));
+    }
+    const details=field.closest('details');if(details)details.open=true;
+    requestAnimationFrame(()=>{field.scrollIntoView({behavior:'smooth',block:'center'});field.focus();field.classList.add('bad');setTimeout(()=>field.classList.remove('bad'),900)});
+  }
+});
+$('#qsel').addEventListener('change',e=>{
+  const field=e.target;
+  const before=stateSnapshot();
+  if(field.matches('[data-bbs-mode]'))mem().bbsMode=field.value;
+  else if(field.matches('[data-bbs-field]')){
+    const member=mem();member.bbsDetails=member.bbsDetails||{};
+    const details=member.bbsDetails[field.dataset.bbsKey]||{};
+    details[field.dataset.bbsField]=field.dataset.bbsField==='cutLength'?Number(field.value)||0:field.value;
+    member.bbsDetails[field.dataset.bbsKey]=details;
+  }else return;
+  commitHistory(before);save();renderQty();renderList();
 });
 $('#units').onchange=e=>{
   displayUnits=e.target.value==='in'?'in':'mm';
@@ -1287,6 +1559,14 @@ function refresh(fit){
   setHistoryButtons();assignmentChecks();
 }
 $('#loadPreset').onclick=()=>loadPreset($('#preset').value);
+$('#parseMember').onclick=submitMemberDescription;
+$('#memberDescription').addEventListener('keydown',event=>{
+  if(event.key==='Enter'){event.preventDefault();submitMemberDescription()}
+});
+$('#smartChips').addEventListener('click',event=>{
+  const chip=event.target.closest('[data-smart-remove]');
+  if(chip)removeSmartChip(chip.dataset.smartRemove);
+});
 $('#startChallenge').onclick=startChallenge;
 $('#challengeAnswers').addEventListener('input',e=>{
   const field=e.target.dataset.answer;if(!field||!activeChallenge)return;
@@ -1346,7 +1626,7 @@ $('#copy').onclick=async()=>{
   for(const t in s.tot)o+=`${NAMES[t]}s\t${s.tot[t].n}\t${s.tot[t].c.toFixed(2)}\t${s.tot[t].s.toFixed(2)}\t${s.tot[t].k.toFixed(3)}\n`;
   o+=`Total\t\t${s.C.toFixed(2)}\t${s.SH.toFixed(2)}\t${s.K.toFixed(3)}\n\nDia (mm)\tLength (m)\tWeight (kg)\n`;
   Object.keys(s.byDia).map(Number).sort((a,b)=>a-b).forEach(d=>o+=`${d}\t${s.byDia[d].l.toFixed(3)}\t${s.byDia[d].k.toFixed(3)}\n`);
-  o+='\nBBS\nMember\tBar\tProfile (app ref)\tShape dimensions (mm)\tDia (mm)\tNos per member\tMembers\tTotal nos\tCut length (m)\tTotal length (m)\tWeight (kg)\n'+s.bb.map(r=>r.map((v,i)=>spreadsheetCell(i>=8?(+v).toFixed(3):v,'\t')).join('\t')).join('\n');if(s.bad.length)o+='\nExcluded (input errors): '+s.bad.map(x=>spreadsheetCell(x,'\t')).join(', ');try{await navigator.clipboard.writeText(o);$('#copied').textContent='Copied'}catch(e){$('#copied').textContent='Copy blocked by browser'}
+  o+='\nBBS\nMember\tBar\tProfile / shape code\tShape dimensions (mm)\tDia (mm)\tNos per member\tMembers\tTotal nos\tCut length (m)\tTotal length (m)\tWeight (kg)\tSource\n'+s.bb.map(r=>r.map((v,i)=>spreadsheetCell(i>=8&&i<=10?(+v).toFixed(3):v,'\t')).join('\t')).join('\n');if(s.bad.length)o+='\nExcluded (input errors): '+s.bad.map(x=>spreadsheetCell(x,'\t')).join(', ');try{await navigator.clipboard.writeText(o);$('#copied').textContent='Copied'}catch(e){$('#copied').textContent='Copy blocked by browser'}
   setTimeout(()=>$('#copied').textContent='',2000)};
 addEventListener('message',e=>{
   if(!EMBED_DEMO||e.source!==parent||e.origin!==location.origin||!e.data||e.data.type!=='rebar3d-demo')return;

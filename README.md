@@ -12,13 +12,14 @@ A browser-based reinforced concrete (RCC) teaching and screening aid. Create and
 - Hidden-answer schedule exercises with answer feedback that does not reveal the expected values, plus a printable assignment worksheet.
 - Class/projector display mode with larger labels and controls.
 - Beam, column, retaining wall, footing, and slab schedules.
-- Concrete and reinforcement quantity estimates, a printable/copyable BBS with descriptive bar profiles and dimensions, and cost estimates using entered rates.
+- Concrete and reinforcement quantity estimates, a printable/copyable BBS with calculated estimates or drawing-entered bar details, and cost estimates using entered rates.
 - Member-level input validation and IS 456 detailing checks. These checks are informational and are not a substitute for structural design review.
 - Optional IS 13920:2016 beam/column detailing screens for selected Zones III–V, plus preliminary simply supported UDL beam action/capacity screens when a factored load is entered.
 - Interactive 3D member views with overlap-aware annotations, section/side/top views, measurement, explode, concrete/rebar visibility controls, fit/reset view, PNG export with labels and legend, and selected-member DXF export.
 - An illustrative 1–4 bay X/Z assembly preview placing selected footings, columns, beams, and slab panels together; a selected wall is shown beside the frame.
 - Schedule search, sort, error filtering, inline edits, and pagination.
 - A millimetre/inch display toggle for dimension fields, schedule geometry, and 3D labels. Calculations and data exports remain in the app's standard metric units.
+- A plain-language member description that fills supported geometry and reinforcement inputs, shows interpreted values as removable chips, and asks for missing essential dimensions.
 - An on-demand first-fit decreasing cutting plan for 12 m stock bars, grouped by diameter, with waste estimates and copyable cut patterns.
 - Undo and redo for supported project edits.
 - Import/export of complete project JSON files; compressed project links when the app is hosted on HTTP(S); CSV import and copy for the selected member type.
@@ -37,13 +38,21 @@ No build step or package installation is required.
 
 The pages load Three.js and IBM Plex Sans from CDNs, so an internet connection is needed for those external resources. For the landing page's live demo, serve the repository over HTTP(S); browsers do not reliably load a local HTML file in an iframe. Project data is saved in the current browser profile; use **Save JSON** to keep a portable project backup or move it to another browser. For share links, first host the app on an HTTP(S) site; opening the file directly cannot create a portable link.
 
+### Smart member input setup
+
+The client-side rule parser works without a network request. When a description is incomplete or contains unclassified words, the app can use the Vercel serverless endpoint at `/api/parse` with Gemini. To enable that fallback, deploy the repository to Vercel and add `GEMINI_API_KEY` under **Vercel → Settings → Environment Variables** for the environments you use, then redeploy. Keep the key only in Vercel; do not put it in browser code or commit it. The standalone HTML remains usable without the endpoint or key, but only the rule parser will be available.
+
+Smart input supports beams, columns, slabs, footings, and retaining walls. It only sets member geometry, reinforcement, cover, and stated material grades; it does not set costs or shuttering, calculate reinforcement, or replace engineering checks. Values are checked against the app's input ranges and allowed grades/diameters before being applied. Unstated fields stay at their defaults, and uncertain or unsupported phrasing may require manual correction. The rule parser focuses on common beam main bars/stirrups, column main bars/ties, slab/footing mesh, and labeled wall bars; it does not yet understand every phrasing or all app inputs. Member counts, advanced beam layers/support/bent/side bars and anchorage, and column lap/steel-percentage settings remain manual inputs. The endpoint accepts at most 300 characters, limits each IP to 20 requests per hour, and has an in-memory cap of 500 requests per UTC day per running function instance. Because Vercel instances can restart or scale independently, these in-memory limits are best-effort rather than a globally shared quota; use a shared store if a strict deployment-wide daily cap is required.
+
 ## Using the schedule
 
 - Choose a member type from the tabs, then add, duplicate, delete, or edit members.
 - Search by mark or dimensions. Sort by schedule order, mark, size, member count, or steel weight; filter to valid rows or rows with input errors.
 - Edit marks, geometry, and member counts directly in the schedule, or use the member details fields.
+- Member details show common geometry and reinforcement inputs first. Expand **More detailing options** for less common bar layers, anchorage, bent bars, and other specialized inputs; the project-level seismic screen and cost rates are also tucked under project settings.
 - Use **Undo** and **Redo** (also `Ctrl+Z` and `Ctrl+Y`) to recover supported changes.
 - Click an input validation error to jump to its field. Detailing warnings are shown separately.
+- In **Results → BBS cut-length source**, keep the calculated estimate or enter the shape/profile, dimensions, and cut length for every bar group from approved drawings. Drawing values are used only when every group is complete; stock-cut optimization is blocked while any drawing-based BBS is incomplete. These entries update schedule quantities, not the schematic 3D cage, and are not independently validated.
 - Choose a textbook example and load it as a starting point. Use **Build-up mode** to step through the reinforcement layers, **Worked calculations** to inspect the app's arithmetic, or **Class / projector mode** for larger controls and labels.
 - **Start hidden-answer exercise** presents a schedule prompt and checks entered bar values without disclosing the expected values. **Print one-page assignment** creates a blank worksheet for class.
 - Select a seismic zone to activate the limited seismic screens where available. For beam action checks, enter a **factored** full-span UDL; the model assumes a simply supported beam and applies no additional load factors.
@@ -64,7 +73,7 @@ The pages load Three.js and IBM Plex Sans from CDNs, so an internet connection i
 - Worked calculations explain this app's formulas and simplifying assumptions. They are intended for teaching and should be compared with the applicable standard, drawings, and instructor guidance.
 - Hidden-answer exercises are client-side learning checks, not secure assessment or anti-cheating controls. Their example data is delivered to the browser.
 - Quantities and costs are estimates derived from the entered geometry, reinforcement, member counts, and rates. Check project inputs and assumptions before using exported results.
-- BBS profile labels are descriptive app references, not official IS 2502 shape codes. The displayed profile dimensions and cut lengths use simplified assumptions; no fabrication-ready hook, bend-radius, anchorage, or splice schedule is produced. Verify every cut against approved drawings and site requirements before fabrication.
+- Calculated BBS profile labels are descriptive app references, not official IS 2502 shape codes. Their dimensions and cut lengths use simplified assumptions; no fabrication-ready hook, bend-radius, anchorage, or splice schedule is derived. Drawing-based BBS entries are user-supplied values, not independently checked against the drawing, code, or fabrication requirements. Verify the approved drawing revision before fabrication.
 - Stock-bar optimization uses a first-fit decreasing heuristic, rounds cuts up to whole millimetres, and reports pieces longer than 12 m separately. It does not account for saw kerf, stock availability, or designed splices.
 - Detailing checks are not a structural analysis or design approval. The IS 13920:2016 and UDL features are limited screening aids, not complete detailing or capacity design. Verify applicable standards, project requirements, and calculations independently with a qualified structural engineer.
 - Seismic checks are limited IS 13920:2016 screening rules for selected beam/column members; they do not establish seismic-zone applicability or check joints, system classification, ductility analysis, complete confinement, lap zones, or strong-column/weak-beam behavior. Zone II is not assessed.
