@@ -28,6 +28,9 @@ body{background:var(--bg);color:var(--ink);font:13px/1.45 'Instrument Sans','Seg
 #right{background:var(--panel)}
 #form{margin-top:8px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
 #form h3{margin-top:2px}
+#form .field-label{flex:1}
+.form-auto-note{min-height:12px;line-height:12px;font-size:10px;font-weight:400;color:var(--mute)}
+.form-auto-note.empty{visibility:hidden}
 #teaching{display:block;margin-top:16px}
 #teaching>summary{cursor:pointer;font-weight:600;color:var(--ink)}
 #teaching .teaching-content{padding-top:10px}
@@ -51,9 +54,9 @@ th,td{padding:7px 7px;text-align:right;border-bottom:1px solid var(--soft);white
 th{font-weight:600;font-size:11px;color:var(--mute);border-bottom:1px solid var(--line);background:rgba(247,247,245,.98)}
 th:first-child,td:first-child{text-align:left}
 tr.sel td{background:#e8e8e2;font-weight:600}#list tbody tr{cursor:pointer}#list tbody tr:hover td{background:var(--soft)}
-.cell-edit{width:100%;min-width:58px;min-height:28px;padding:4px 5px;border-radius:4px;font-size:12px}.geometry-edit{width:66px;min-width:58px}.schedule-geometry{min-width:230px}.schedule-geometry>div{display:flex;gap:4px}
+.cell-edit{width:100%;min-width:58px;min-height:28px;padding:4px 5px;border-radius:4px;font-size:12px}.geometry-edit{width:66px;min-width:58px}.schedule-geometry{min-width:230px}.schedule-geometry>div{display:flex;gap:4px}#list td{vertical-align:bottom}
 .validation-link{display:block;width:100%;border:0;background:transparent;color:var(--ink);padding:5px;text-align:left;text-decoration:underline;text-decoration-style:dotted;cursor:pointer;font:inherit}.validation-link:hover{background:var(--soft)}.validation-summary{margin:8px 0;padding:8px;border:1px solid var(--line);border-radius:7px;background:#fff}.validation-summary h2{margin-top:0}
-.row{display:flex;gap:7px;margin:10px 0}.row .btn{flex:1}
+.row{display:flex;gap:7px;margin:10px 0}.row .btn{display:flex;flex:1;align-items:center;justify-content:center;text-align:center}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .grid h3{grid-column:1/-1;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);font-weight:600;margin:10px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .form-advanced{grid-column:1/-1;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:9px}
@@ -77,7 +80,7 @@ select{font:inherit}.xl{display:flex;align-items:center;gap:7px;background:var(-
 input.bad,select.bad{border:2px solid var(--ink);background:var(--soft)}input.warn,select.warn{border:1px dashed var(--ink)}input.auto,select.auto{background:var(--soft);color:var(--mute)}
 #alabels{position:absolute;inset:0;overflow:hidden;pointer-events:none}.al{position:absolute;pointer-events:none;font-size:11px;white-space:nowrap;background:rgba(255,255,255,.94);border:1px solid var(--line);padding:2px 6px;border-radius:4px;box-shadow:0 3px 10px rgba(20,20,18,.06);transform:translate(-50%,-50%)}.al i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:2px}
 #report{display:none}
-#inspectorTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+#inspectorTabs{position:sticky;top:-18px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin:0 0 12px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
 #inspectorTabs button{min-height:32px;border:0;border-radius:6px;background:transparent;color:var(--mute);font:600 11px 'Instrument Sans',sans-serif;cursor:pointer}
 #inspectorTabs button[aria-pressed="true"]{background:var(--surface);color:var(--primary);box-shadow:0 1px 3px rgba(27,27,29,.12)}
 #right[data-inspector-panel="quantities"] #checksPanel,#right[data-inspector-panel="checks"] #resultsPanel,#right[data-inspector-panel="checks"] #projectSummary,#right[data-inspector-panel="checks"] #cutPlanPanel,#right[data-inspector-panel="cutplan"] #qtitle,#right[data-inspector-panel="cutplan"] #qsel,#right[data-inspector-panel="cutplan"] #projectSummary{display:none!important}
@@ -97,7 +100,7 @@ input.bad,select.bad{border:2px solid var(--ink);background:var(--soft)}input.wa
 #worked{margin:12px 0;border:1px solid var(--line);border-radius:7px;padding:8px}
 #worked summary{font-weight:600;cursor:pointer}
 #assignmentSheet{display:none}
-#smartInput{margin:8px 0 12px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+#smartInput{margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:8px;background:#fff;box-shadow:0 2px 8px rgba(27,27,29,.04)}
 #smartInput h2{margin:0 0 7px}
 #smartEntry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
 #smartEntry input,#smartEntry button{min-height:44px}
@@ -133,6 +136,7 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 .scroll table th{position:sticky;top:0;z-index:1}.tot td{font-weight:600;border-top:1px solid var(--ink)}
 @media(max-width:1250px){#app{grid-template-columns:300px minmax(380px,1fr) 340px}.grid{gap:8px}}
 @media(max-width:1100px){#appHeader{position:sticky;top:0;grid-template-columns:minmax(0,1fr) auto;padding:0 10px;gap:8px}#appBrand small{display:none}#headerContext{display:none}#headerTools{gap:5px}#headerUnits{font-size:0;padding:2px 4px;gap:0}#headerUnits select{font-size:11px}#mobileNav{display:flex;position:sticky;top:56px;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:6px;gap:6px}#mobileNav .btn{flex:1;min-height:44px;font-weight:600}#app{display:flex;flex-direction:column;height:auto;min-height:calc(100dvh - 112px)}.tabs{max-width:520px}#view{order:-1;flex:none;height:48vh;min-height:300px;border-bottom:1px solid var(--line);touch-action:none}aside{width:100%;border:0;padding:14px;overflow:visible}#left,#right{display:none}#app[data-mobile-panel="input"] #left,#app[data-mobile-panel="results"] #right,#app[data-mobile-panel="checks"] #right{display:block}#app[data-mobile-panel="results"] #right[data-inspector-panel="checks"] #checksPanel{display:none!important}#app[data-mobile-panel="checks"] #right[data-inspector-panel="quantities"] #resultsPanel{display:none!important}#vp canvas{touch-action:none}#bar{max-height:42%;overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;align-items:flex-start;touch-action:pan-x}#bar>div,#bar>.xl{flex:none}#bar .btn{min-height:44px;white-space:nowrap}#bar .xl{min-height:44px}#bar .xl input{min-height:34px}.scroll{max-width:100%;overflow-x:auto}.scroll table{width:max-content;min-width:100%}.schedule-geometry{min-width:230px}.projector-mode #mobileNav{font-size:16px}}
+@media(max-width:1100px){#inspectorTabs{top:112px}}
 @media(max-width:600px){aside{padding:12px}.row{flex-wrap:wrap}.row>label{flex:1 1 43%!important}#view{height:44vh;min-height:260px}.grid{grid-template-columns:1fr}.tabs button{font-size:12px;min-height:44px}#bar{left:6px;right:6px;top:6px;padding:4px;gap:4px}.xl{width:auto}.xl input{flex:1}#challengeAnswers{grid-template-columns:1fr}}
 @media(max-width:420px){#smartEntry{grid-template-columns:1fr}#smartEntry button{width:100%}}
 </style>
@@ -149,6 +153,15 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 <nav id="mobileNav" aria-label="Mobile panels"><button class="btn on" data-panel="input">Input</button><button class="btn" data-panel="results">Results</button><button class="btn" data-panel="checks">Checks</button></nav>
 <div id="app" data-mobile-panel="input">
   <aside id="left">
+    <section id="smartInput" aria-label="Describe your member">
+      <h2>Describe your member</h2>
+      <label for="memberDescription">Describe the geometry and reinforcement
+        <div id="smartEntry"><input id="memberDescription" type="text" maxlength="300" autocomplete="off" placeholder="e.g. 5 m beam 300×600 M25"><button class="btn" id="parseMember" type="button">Fill form</button></div>
+      </label>
+      <div id="smartStatus" aria-live="polite">Values you do not mention stay at Auto/default.</div>
+      <div id="smartChips" aria-label="What I understood"></div>
+      <small class="smart-auto-note">Teaching and screening aid only — not for certified design or fabrication.</small>
+    </section>
     <section id="challengePanel"><h2 id="challengeTitle">Schedule exercise</h2><p id="challengePrompt"></p><div id="challengeAnswers"></div><div class="row"><button class="btn" id="checkChallenge">Check my schedule</button><button class="btn" id="challengePrint">Print assignment</button><button class="btn" id="endChallenge">End exercise</button></div><div id="challengeFeedback" aria-live="polite"></div></section>
     <div class="tabs" id="tabs"></div><div class="row"><label style="flex:1">Concrete grade <small id="fckAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fck"><option value="20">M20</option><option value="25">M25</option><option value="30">M30</option><option value="35">M35</option><option value="40">M40 and above</option></select></label><label style="flex:1">Steel grade <small id="fyAuto" class="smart-auto-note" hidden>Auto/default</small><select id="fy"><option value="415">Fe415</option><option value="500">Fe500</option><option value="550">Fe550</option></select></label></div>
     <details class="form-advanced" id="projectSettings"><summary>Project settings: seismic screening and rates</summary><div class="grid"><label>Seismic zone<select id="seismicZone"><option value="Unspecified">Not assessed</option><option value="II">Zone II</option><option value="III">Zone III</option><option value="IV">Zone IV</option><option value="V">Zone V</option></select></label><label>Concrete ₹/Cum<input id="rc" type="number" min="0"></label><label>Shuttering ₹/Sqm<input id="rs" type="number" min="0"></label><label>Steel ₹/kg<input id="rk" type="number" min="0"></label></div></details>
@@ -163,15 +176,6 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <div class="row"><button class="btn" id="add">Add</button><button class="btn" id="dup">Duplicate</button><button class="btn" id="del">Delete</button></div>
     <div class="row"><button class="btn" id="impProj" title="Import and replace from a project JSON file">Open JSON</button><button class="btn" id="expProj" title="Export all members and settings to project JSON">Save JSON</button><button class="btn" id="shareProj" title="Copy a link containing this project">Share link</button><input type="file" id="projectFile" accept=".json,application/json" hidden></div>
     <div class="row"><button class="btn" id="imp">Import CSV</button><button class="btn" id="exp">Copy CSV</button><button class="btn" id="reset">Reset all</button><input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
-    <section id="smartInput" aria-label="Describe your member">
-      <h2>Describe your member</h2>
-      <label for="memberDescription">Describe the geometry and reinforcement
-        <div id="smartEntry"><input id="memberDescription" type="text" maxlength="300" autocomplete="off" placeholder="e.g. 5 m beam 300×600 M25"><button class="btn" id="parseMember" type="button">Fill form</button></div>
-      </label>
-      <div id="smartStatus" aria-live="polite">Values you do not mention stay at Auto/default.</div>
-      <div id="smartChips" aria-label="What I understood"></div>
-      <small class="smart-auto-note">Teaching and screening aid only — not for certified design or fabrication.</small>
-    </section>
     <div class="grid" id="form"></div>
     <details id="teaching">
       <summary>Teaching tools</summary>
@@ -758,7 +762,7 @@ function renderForm(){
     const control=choices
       ?`<select data-k="${key}" class="${isAuto?'auto':''}">${choices.map(([v,label])=>`<option value="${v}" ${+value===+v?'selected':''}>${label}</option>`).join('')}</select>`
       :`<input data-k="${key}" class="${isAuto?'auto':''}" ${f[2]==='t'?'type="text"':'type="number" min="0" step="any"'} value="${escapeHTML(f[2]==='t'?value:toDisplay(value,key))}">`;
-    return `<label>${escapeHTML(fieldLabel(f))}${isAuto?'<small class="smart-auto-note">Auto/default</small>':''}${control}</label>`;
+    return `<label><span class="field-label">${escapeHTML(fieldLabel(f))}</span><small class="form-auto-note${isAuto?'':' empty'}"${isAuto?'':' aria-hidden="true"'}>${isAuto?'Auto/default':''}</small>${control}</label>`;
   };
   for(const f of FIELDS[S.type]){
     if(f[0]==='#'){
