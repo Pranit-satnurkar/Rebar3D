@@ -26,7 +26,7 @@ A browser-based reinforced concrete (RCC) teaching and screening aid. Create and
 - Print-friendly project report with quantities, rates, BBS, and member-level checks.
 - Automatic saving to the browser's local storage.
 - Responsive mobile layout with the 3D view above Input / Results / Checks panels, touch orbit and pinch zoom, and reduced rendering detail on small screens.
-- A minimal landing page with an embedded, slowly rotating live beam demo and section/explode controls.
+- An architectural landing page with a responsive interactive beam demo, orbit/section/explode/build-up controls, and a shared logo/favicon.
 
 ## Run the app
 
@@ -36,7 +36,7 @@ No build step or package installation is required.
 2. Open `index.html` for the landing page or `rcc_3d_schedule_app.html` to launch the app directly.
 3. Use the controls to edit member data, review quantities, and inspect the 3D model.
 
-The pages load Three.js and IBM Plex Sans from CDNs, so an internet connection is needed for those external resources. For the landing page's live demo, serve the repository over HTTP(S); browsers do not reliably load a local HTML file in an iframe. Project data is saved in the current browser profile; use **Save JSON** to keep a portable project backup or move it to another browser. For share links, first host the app on an HTTP(S) site; opening the file directly cannot create a portable link.
+The application loads Three.js and fonts from CDNs, and the landing page loads Tailwind CSS and fonts from CDNs, so an internet connection is needed for those external resources. For the landing page's interactive demo, serve the repository over HTTP(S); browsers do not reliably load a local HTML file in an iframe. Project data is saved in the current browser profile; use **Save JSON** to keep a portable project backup or move it to another browser. For share links, first host the app on an HTTP(S) site; opening the file directly cannot create a portable link.
 
 ### Smart member input setup
 

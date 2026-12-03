@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="./logo.png">
 <title>Rebar3D — Learn reinforcement detailing in 3D</title>
 <link href="https://fonts.googleapis.com/css2?family=Alata&family=Instrument+Sans:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet">
@@ -15,7 +16,7 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:13px/1.45 'Instrument Sans','Segoe UI',Arial,sans-serif;font-variant-numeric:tabular-nums}
 #appHeader{height:56px;padding:0 16px;display:grid;grid-template-columns:minmax(210px,1fr) auto minmax(280px,1fr);align-items:center;gap:16px;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:25}
 #appBrand{display:flex;align-items:center;gap:9px;min-width:0}
-#appBrandMark{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;background:var(--primary);color:#fff;font:600 10px/1 'Spline Sans Mono',monospace;letter-spacing:-.08em}
+#appBrandMark{width:28px;height:28px;border-radius:6px;display:block;object-fit:contain;background:transparent}
 #appBrand strong{display:block;font:400 18px/1.1 Alata,'Instrument Sans',sans-serif;letter-spacing:-.02em}
 #appBrand small{display:block;color:var(--mute);font:10px/1.2 'Instrument Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 #headerContext{justify-self:center;padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--mute);font:11px/1.2 'Spline Sans Mono',monospace;white-space:nowrap}
@@ -201,7 +202,7 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 </head>
 <body>
 <header id="appHeader">
-  <div id="appBrand"><span id="appBrandMark" aria-hidden="true">R3D</span><div><strong>Rebar3D</strong><small>Reinforcement workspace</small></div></div>
+  <div id="appBrand"><img id="appBrandMark" src="./logo.png" alt="" aria-hidden="true"><div><strong>Rebar3D</strong><small>Reinforcement workspace</small></div></div>
   <div id="headerContext" aria-live="polite"></div>
   <div id="headerTools">
     <div id="headerHistory" aria-label="Project history"><button class="btn" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>Undo</button><button class="btn" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>Redo</button></div>
@@ -1770,6 +1771,7 @@ addEventListener('message',e=>{
   else if(e.data.action==='reset'){exT=0;$('#ex').value=0;view('iso')}
 });
 refresh(true);resize();openSharedProject();
+if(APP_PARAMS.get('example')==='ss-beam'&&!location.hash)loadPreset('ss-beam');
 </script>
 </body>
 </html>

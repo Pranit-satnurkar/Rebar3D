@@ -1,93 +1,609 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#fbfaf8">
-<meta name="description" content="Rebar3D helps students and teachers learn reinforcement detailing through interactive 3D bar schedules.">
-<title>Rebar3D — Learn reinforcement detailing in 3D</title>
-<style>
-:root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#20201e;background:#fbfaf8;font-synthesis:none;text-rendering:optimizeLegibility;--accent:#c84632;--muted:#696963;--line:#e6e3dd}
-*{box-sizing:border-box}
-body{margin:0}
-a{color:inherit}
-.wrap{width:min(1160px,calc(100% - 44px));margin:auto}
-header{padding:25px 0}
-.brand{font-weight:750;font-size:21px;letter-spacing:-.04em}
-.brand span{color:var(--accent)}
-.hero{display:grid;grid-template-columns:.9fr 1.1fr;gap:50px;align-items:center;padding:48px 0 62px}
-.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:700}
-h1{font-size:clamp(42px,6vw,68px);line-height:1.04;letter-spacing:-.055em;margin:16px 0}
-.lede{font-size:18px;line-height:1.6;color:var(--muted);max-width:510px}
-.cta{display:inline-flex;align-items:center;justify-content:center;min-height:50px;margin-top:18px;padding:0 22px;background:var(--accent);border:1px solid var(--accent);border-radius:8px;color:#fff;text-decoration:none;font-weight:650}
-.cta:hover{background:#a93626}
-.viewer-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 18px 50px #24201912}
-.viewer{height:400px}
-iframe{display:block;width:100%;height:100%;border:0}
-.demo-controls{display:flex;align-items:center;gap:8px;padding:12px;border-top:1px solid var(--line);background:#fff}
-.demo-controls button{min-height:42px;padding:0 14px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#252522;font:inherit;cursor:pointer}
-.demo-controls button:hover{border-color:var(--accent);color:var(--accent)}
-.demo-note{margin-left:auto;color:var(--muted);font-size:12px}
-.features{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0}
-.feature{font-size:17px;font-weight:650}
-.feature:before{content:"";display:block;width:26px;height:4px;margin-bottom:14px;border-radius:4px;background:var(--accent)}
-section.audience{padding:64px 0}
-h2{font-size:30px;letter-spacing:-.035em;margin:0 0 24px}
-.audiences{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.audiences h3{margin:0 0 7px;font-size:17px}
-.audiences p{margin:0;color:var(--muted);line-height:1.6}
-.demo-copy{max-width:570px;color:var(--muted);line-height:1.6;margin:-12px 0 20px}
-footer{border-top:1px solid var(--line);padding:24px 0;color:var(--muted);font-size:13px}
-.foot{display:flex;justify-content:space-between;gap:18px;align-items:center}
-footer a{color:var(--accent);font-weight:600}
-@media(max-width:800px){.hero{grid-template-columns:1fr;gap:28px;padding:26px 0 42px}.hero-copy{max-width:640px}.viewer{height:350px}.features{gap:16px}.feature{font-size:15px}.audiences{gap:18px}}
-@media(max-width:560px){.wrap{width:min(100% - 32px,1160px)}header{padding:18px 0}.hero{padding-top:18px}h1{font-size:44px}.lede{font-size:16px}.viewer{height:300px}.demo-controls{flex-wrap:wrap}.demo-note{width:100%;margin:2px 0 0}.features{grid-template-columns:1fr;gap:20px;padding:25px 0}.feature{display:flex;gap:12px;align-items:center}.feature:before{flex:none;margin:0}.audiences{grid-template-columns:1fr;gap:24px}section.audience{padding:45px 0}h2{font-size:26px}.foot{align-items:flex-start;flex-direction:column}}
-</style>
-</head>
-<body>
-<header class="wrap"><div class="brand">Rebar<span>3D</span></div></header>
-<main>
-  <section class="hero wrap" aria-labelledby="headline">
-    <div class="hero-copy">
-      <div class="eyebrow">Learn reinforcement detailing in 3D</div>
-      <h1 id="headline">See reinforcement the way it’s built.</h1>
-      <p class="lede">Interactive 3D bar schedules for beams, columns, slabs and footings, to IS 456.</p>
-      <a class="cta" href="./rcc_3d_schedule_app.html">Open the app</a>
-    </div>
-    <div class="viewer-wrap" aria-label="Interactive reinforcement demonstration">
-      <div class="viewer"><iframe id="viewerDemo" title="Slowly rotating 3D reinforced concrete beam demonstration" src="./rcc_3d_schedule_app.html?embed=1&amp;demo=1" loading="eager"></iframe></div>
-      <div class="demo-controls">
-        <button type="button" data-demo="explode">Explode cage</button>
-        <button type="button" data-demo="section">Section view</button>
-        <button type="button" data-demo="reset">Reset</button>
-        <span class="demo-note">Live 3D demo · try the exploded and section views</span>
-      </div>
-    </div>
-  </section>
-  <section class="features wrap" aria-label="What you can learn">
-    <div class="feature">Build the cage step by step</div>
-    <div class="feature">See every bar’s length and weight</div>
-    <div class="feature">Check detailing against IS 456 clauses</div>
-  </section>
-  <section class="audience wrap">
-    <h2>Built for learning and practice</h2>
-    <div class="audiences">
-      <article><h3>Students</h3><p>Explore how longitudinal bars, links, cover and concrete come together in a member.</p></article>
-      <article><h3>Teachers</h3><p>Use worked quantity derivations, textbook examples and printable schedule exercises in class.</p></article>
-      <article><h3>Site engineers</h3><p>Review member schedules and quantities as a practical visualization aid alongside approved drawings.</p></article>
-    </div>
-  </section>
-</main>
-<footer><div class="wrap foot"><span>Teaching and screening aid — not for certified design or fabrication.</span><span><a href="https://github.com/Pranit-satnurkar/Rebar3D" target="_blank" rel="noopener noreferrer">GitHub</a> · by CiviMetric</span></div></footer>
-<script>
-const demo=document.querySelector('#viewerDemo');
-let pendingDemoAction=null;
-function sendDemoAction(action){
-  if(demo.contentDocument?.readyState!=='complete'){pendingDemoAction=action;return}
-  demo.contentWindow?.postMessage({type:'rebar3d-demo',action},location.origin);
-}
-demo.addEventListener('load',()=>{if(pendingDemoAction){sendDemoAction(pendingDemoAction);pendingDemoAction=null}});
-document.querySelectorAll('[data-demo]').forEach(button=>button.addEventListener('click',()=>sendDemoAction(button.dataset.demo)));
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#FCF8FA">
+  <link rel="icon" type="image/png" href="./logo.png">
+  <title>Rebar3D — Reinforcement Detailing in 3D</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'rebar-top': '#DC2626',
+        'rebar-bottom': '#2563EB',
+        'rebar-stirrup': '#D97706',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0F172A',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1E293B',
+        'light-on-primary-container': '#F8FAFC',
+        'light-secondary': '#5C5E68',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E2E9',
+        'light-on-secondary-container': '#1B1B1D',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8FA',
+        'light-on-background': '#1B1B1D',
+        'light-surface': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F5',
+        'light-surface-container': '#F0EDEF',
+        'light-surface-container-high': '#EAE7E9',
+        'light-on-surface': '#1B1B1D',
+        'light-surface-variant': '#E2E2E9',
+        'light-on-surface-variant': '#45464D',
+        'light-outline': '#76777D',
+        'light-outline-variant': '#C6C6CD',
+        'dark-primary': '#BEC6E0',
+        'dark-on-primary': '#131B2E',
+        'dark-primary-container': '#283044',
+        'dark-on-primary-container': '#DAE2FD',
+        'dark-secondary': '#C4C6D1',
+        'dark-on-secondary': '#2D3039',
+        'dark-secondary-container': '#444650',
+        'dark-on-secondary-container': '#E1E2ED',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131315',
+        'dark-on-background': '#E4E2E4',
+        'dark-surface': '#1B1B1D',
+        'dark-surface-container-lowest': '#0E0E10',
+        'dark-surface-container-low': '#1B1B1D',
+        'dark-surface-container': '#1F1F21',
+        'dark-surface-container-high': '#2A2A2B',
+        'dark-on-surface': '#E4E2E4',
+        'dark-surface-variant': '#45464D',
+        'dark-on-surface-variant': '#C6C6CD',
+        'dark-outline': '#909097',
+        'dark-outline-variant': '#45464D',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-md': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '400' }],
+        'display-md-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '400' }],
+        'headline-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['13px', { lineHeight: '19px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '17px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '15px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 </script>
-</body>
-</html>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    .blueprint-grid {
+      background-image:
+        linear-gradient(to right, rgba(198, 198, 205, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(198, 198, 205, 0.28) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <div class="min-h-screen flex flex-col bg-light-background">
+
+    <!-- MINIMAL ARCHITECTURAL HEADER -->
+    <header class="h-16 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-6xl mx-auto h-full px-gutter-lg sm:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <a href="./" aria-label="Rebar3D home" class="flex items-center gap-gutter-sm shrink-0">
+            <img src="./logo.png" alt="" width="36" height="36" class="w-9 h-9 object-contain rounded-sm shrink-0">
+            <span class="font-headline text-headline-md text-light-on-surface">Rebar3D</span>
+          </a>
+          <span class="hidden sm:inline-block h-4 w-px bg-light-outline-variant" aria-hidden="true"></span>
+          <a href="https://civimetric.in" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1 font-body text-body-sm text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span>by Civimetric</span>
+          </a>
+        </div>
+
+        <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-xl">
+          <a href="#stage" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">3D Stage</a>
+          <a href="#capabilities" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">Capabilities</a>
+          <a href="#standards" class="font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">IS 456 &amp; 13920</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="https://civimetric.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="hidden sm:inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">civimetric.in</span>
+            <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>
+          </a>
+          <a href="./rcc_3d_schedule_app.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-lg rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">Open Workspace</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1">
+
+      <!-- EDITORIAL HERO + FULL-WIDTH INTERACTIVE 3D STAGE -->
+      <section id="stage" class="pt-gutter-xl sm:pt-section pb-gutter-xl sm:pb-12 bg-light-surface border-b border-light-outline-variant">
+        <div class="max-w-6xl mx-auto px-gutter-lg sm:px-gutter-xl flex flex-col gap-gutter-xl">
+
+          <!-- Centered Editorial Header -->
+          <div class="max-w-2xl mx-auto text-center flex flex-col items-center gap-gutter-md">
+            <div class="inline-flex items-center gap-gutter-xs px-gutter-md py-1 rounded-full bg-light-surface-container-low border border-light-outline-variant">
+              <span class="w-2 h-2 rounded-full bg-rebar-top"></span>
+              <span class="w-2 h-2 rounded-full bg-rebar-bottom"></span>
+              <span class="w-2 h-2 rounded-full bg-rebar-stirrup"></span>
+              <span class="font-mono text-mono-sm text-light-on-surface-variant ml-1">RCC 3D Detailing · IS 456 &amp; IS 13920</span>
+            </div>
+
+            <h1 class="font-display text-display-md-mobile sm:text-display-md text-light-on-surface text-balance">
+              Reinforcement detailing, engineered in 3D.
+            </h1>
+
+            <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+              Inspect live rebar cages, generate Bar Bending Schedules, run IS 456 detailing checks, and optimize 12 m stock cutting plans in one calm workspace.
+            </p>
+
+            <div class="w-full sm:w-auto flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-gutter-sm sm:gap-gutter-md pt-gutter-xs">
+              <a href="./rcc_3d_schedule_app.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm h-9 px-gutter-xl rounded-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Launch Workspace</span>
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+              </a>
+              <a href="./rcc_3d_schedule_app.html?example=ss-beam" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-sm h-9 px-gutter-lg rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="font-label text-label-lg" data-design-text-token="label-lg">Load Beam Example</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Architectural 3D Instrument Stage -->
+          <div class="rounded-md border border-light-outline-variant bg-light-surface overflow-hidden shadow-sm">
+            <!-- Top Instrument Telemetry Bar -->
+            <div class="px-gutter-md sm:px-gutter-lg py-gutter-sm bg-light-surface-container-low border-b border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-title text-title-sm text-light-on-surface">Beam B1</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">300 × 600 × 5,000 mm</span>
+                </div>
+                <span class="hidden sm:inline-block h-3.5 w-px bg-light-outline-variant" aria-hidden="true"></span>
+                <span class="hidden sm:inline font-mono text-mono-sm text-light-on-surface-variant tabular-nums">M25 · Fe500 · 25 mm cover</span>
+              </div>
+
+              <!-- Live Engineering Readout -->
+              <div class="flex items-center gap-gutter-md sm:gap-gutter-lg">
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Steel</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">79.63 kg</span>
+                </div>
+                <div class="flex items-center gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Concrete</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">0.90 m³</span>
+                </div>
+                <div class="hidden md:flex items-center gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Ld</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface tabular-nums">971 mm</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Real-Time 3D Canvas Viewport -->
+            <div class="relative h-[260px] sm:h-[360px] lg:h-[400px] blueprint-grid flex items-center justify-center overflow-hidden">
+              <canvas id="beam-canvas" class="w-full h-full touch-none cursor-grab active:cursor-grabbing" aria-label="Interactive rotating 3D beam reinforcement cage"></canvas>
+
+              <!-- Top-Left Coordinate Hint -->
+              <div class="absolute top-gutter-sm sm:top-gutter-md left-gutter-sm sm:left-gutter-lg pointer-events-none flex items-center gap-gutter-xs px-gutter-sm py-0.5 rounded-sm bg-light-surface border border-light-outline-variant">
+                <span class="material-symbols-outlined text-[14px] text-light-on-surface-variant" aria-hidden="true">3d_rotation</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant">Drag to orbit</span>
+              </div>
+
+              <!-- Top-Right Legend (Desktop/Tablet) -->
+              <div class="hidden sm:flex absolute top-gutter-md right-gutter-lg bg-light-surface border border-light-outline-variant rounded-sm px-gutter-md py-1 items-center gap-gutter-md">
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-top"></span> Top Ø16
+                </span>
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-bottom"></span> Bottom Ø20
+                </span>
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-stirrup"></span> Stirrups Ø8
+                </span>
+              </div>
+            </div>
+
+            <!-- Docked Control Bar (Zero Overlap on Mobile) -->
+            <div class="px-gutter-md sm:px-gutter-lg py-gutter-sm bg-light-surface-container-low border-t border-light-outline-variant flex flex-wrap items-center justify-between gap-gutter-sm">
+              <!-- View Presets + Orbit Toggle -->
+              <div class="flex items-center gap-gutter-sm">
+                <div class="flex items-center gap-0.5 p-0.5 rounded-sm bg-light-surface border border-light-outline-variant" role="group" aria-label="Camera views">
+                  <button id="v-iso" type="button" onclick="setCameraMode(&#39;iso&#39;)" class="cam-btn px-gutter-sm py-1 rounded-sm bg-light-primary text-light-on-primary font-label text-label-sm transition-colors duration-state-change">Iso</button>
+                  <button id="v-section" type="button" onclick="setCameraMode(&#39;section&#39;)" class="cam-btn px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors duration-state-change">Section</button>
+                  <button id="v-side" type="button" onclick="setCameraMode(&#39;side&#39;)" class="cam-btn px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-label text-label-sm transition-colors duration-state-change">Side</button>
+                </div>
+
+                <button id="orbit-toggle" type="button" onclick="toggleStageOrbit()" aria-label="Pause rotation" class="w-8 h-8 flex items-center justify-center rounded-sm border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low transition-colors duration-state-change">
+                  <span id="orbit-icon" class="material-symbols-outlined text-[16px]" aria-hidden="true">pause</span>
+                </button>
+              </div>
+
+              <!-- Explode + Build-Up Step -->
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <label class="flex items-center gap-gutter-xs px-gutter-sm py-1 rounded-sm bg-light-surface border border-light-outline-variant">
+                  <span class="font-label text-label-sm text-light-on-surface-variant">Explode</span>
+                  <input id="stage-explode" type="range" min="0" max="100" value="0" oninput="setStageExplode(this.value)" class="w-20 accent-light-primary cursor-pointer">
+                </label>
+
+                <div class="flex items-center gap-0.5 p-0.5 rounded-sm bg-light-surface border border-light-outline-variant" role="group" aria-label="Build-up step">
+                  <button type="button" onclick="setStageStep(this, 1)" class="step-btn px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-mono-sm">1</button>
+                  <button type="button" onclick="setStageStep(this, 2)" class="step-btn px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-mono-sm">2</button>
+                  <button type="button" onclick="setStageStep(this, 3)" class="step-btn px-gutter-sm py-1 rounded-sm text-light-on-surface-variant hover:bg-light-surface-container-low font-mono text-mono-sm">3</button>
+                  <button type="button" onclick="setStageStep(this, 4)" class="step-btn px-gutter-sm py-1 rounded-sm bg-light-surface-container text-light-on-surface font-mono text-mono-sm">All</button>
+                </div>
+              </div>
+
+              <!-- Mobile Legend Row -->
+              <div class="flex sm:hidden w-full items-center justify-between pt-gutter-xs border-t border-light-surface-variant">
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-top"></span> Top Ø16
+                </span>
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-bottom"></span> Bottom Ø20
+                </span>
+                <span class="flex items-center gap-1.5 font-body text-body-sm text-light-on-surface">
+                  <span class="w-2.5 h-1 rounded-full bg-rebar-stirrup"></span> Stirrups Ø8
+                </span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ASYMMETRIC ARCHITECTURAL BENTO CAPABILITIES -->
+      <section id="capabilities" class="py-section bg-light-background">
+        <div class="max-w-6xl mx-auto px-gutter-lg sm:px-gutter-xl">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-gutter-md mb-gutter-xl">
+            <div>
+              <h2 class="font-headline text-headline-lg text-light-on-surface">Built for clarity from classroom to site</h2>
+              <p class="font-body text-body-md text-light-on-surface-variant mt-gutter-xs">Every schedule, calculation, and 3D view stays synchronized without clutter.</p>
+            </div>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant">Beams · Columns · Walls · Footings · Slabs</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-stretch">
+
+            <!-- Left Primary Feature Card (7 cols) -->
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="lg:col-span-7 bg-light-surface border border-light-outline-variant rounded-md p-gutter-lg sm:p-gutter-xl flex flex-col justify-between gap-gutter-lg h-full">
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Teaching &amp; Detailing</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">school</span>
+                </div>
+                <h3 class="font-headline text-headline-md text-light-on-surface">Step-by-step cage build-up &amp; hidden-answer exercises</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                  Reveal concrete outline, main bars, stirrups, and secondary bars sequentially. Switch to Class/Projector mode for larger labels or assign printable one-page worksheets.
+                </p>
+              </div>
+
+              <!-- Visual Step Strip -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-gutter-sm pt-gutter-md border-t border-light-surface-variant">
+                <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-surface-variant">
+                  <p class="font-mono text-mono-sm text-light-on-surface">01 Outline</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Cover &amp; formwork</p>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-surface-variant">
+                  <p class="font-mono text-mono-sm text-light-on-surface">02 Main</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Tension &amp; comp.</p>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-surface-container-low border border-light-surface-variant">
+                  <p class="font-mono text-mono-sm text-light-on-surface">03 Links</p>
+                  <p class="font-body text-body-sm text-light-on-surface-variant">Shear stirrups</p>
+                </div>
+                <div class="p-gutter-sm rounded-sm bg-light-primary text-light-on-primary">
+                  <p class="font-mono text-mono-sm">04 Cage</p>
+                  <p class="font-body text-body-sm text-light-on-primary-container">Complete 3D</p>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right Stacked Cards (5 cols) -->
+            <div class="lg:col-span-5 flex flex-col gap-gutter-lg">
+              <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Quantities &amp; Stock</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">content_cut</span>
+                </div>
+                <h3 class="font-title text-title-sm text-light-on-surface">Worked BBS &amp; 12 m FFD cutting plan</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Automatic cut-lengths, bar masses, cost estimates, and copyable First-Fit Decreasing 12 m stock bar patterns grouped by diameter.
+                </p>
+                <div class="mt-auto pt-gutter-sm flex items-center gap-gutter-xs font-mono text-mono-sm text-light-on-surface-variant">
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-low border border-light-surface-variant">Ø20: 4.95 + 4.95 m</span>
+                  <span class="px-gutter-sm py-0.5 rounded-sm bg-light-surface-container-low border border-light-surface-variant">rem 2.10 m</span>
+                </div>
+              </article>
+
+              <article id="standards" data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface border border-light-outline-variant rounded-md p-gutter-xl flex flex-col gap-gutter-sm flex-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-label text-label-sm text-light-on-surface-variant uppercase">Standards &amp; Export</span>
+                  <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">verified</span>
+                </div>
+                <h3 class="font-title text-title-sm text-light-on-surface">IS 456, Zone III–V &amp; 1–4 bay assembly</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Informational detailing checks, UDL capacity screening, DXF/PNG/JSON/CSV exports, and responsive mobile touch orbit.
+                </p>
+              </article>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- MINIMAL FOOTER -->
+    <footer class="bg-light-surface border-t border-light-outline-variant py-gutter-lg">
+      <div class="max-w-6xl mx-auto px-gutter-lg sm:px-gutter-xl flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+        <div class="flex flex-col sm:flex-row items-center gap-gutter-xs sm:gap-gutter-md text-center sm:text-left">
+          <span class="font-body text-body-sm text-light-on-surface-variant">
+            Rebar3D — A product of
+            <a href="https://civimetric.in" target="_blank" rel="noopener noreferrer" class="font-label text-light-on-surface underline underline-offset-2 hover:text-light-primary">Civimetric</a>.
+          </span>
+          <span class="hidden md:inline font-body text-body-sm text-light-on-surface-variant">
+            Informational detailing tool; not a substitute for structural design review.
+          </span>
+        </div>
+
+        <a href="https://civimetric.in" target="_blank" rel="noopener noreferrer" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center gap-gutter-xs h-9 px-gutter-md rounded-sm bg-light-surface text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change shrink-0">
+          <span class="font-label text-label-lg" data-design-text-token="label-lg">Visit civimetric.in</span>
+          <span class="material-symbols-outlined text-[15px] text-light-on-surface-variant" aria-hidden="true">open_in_new</span>
+        </a>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    // True 3D projection engine for the live rotating beam demo
+    const canvas = document.getElementById('beam-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let yaw = -0.58;
+    let pitch = 0.28;
+    let targetYaw = null;
+    let targetPitch = null;
+    let autoRotate = true;
+    let explodeFactor = 0;
+    let buildupStep = 4;
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    const L = 2.6; // half-length along X
+    const W = 0.42; // half-width along Z
+    const H = 0.72; // half-height along Y
+
+    function project(x, y, z, w, h) {
+      const cy = Math.cos(yaw), sy = Math.sin(yaw);
+      const cp = Math.cos(pitch), sp = Math.sin(pitch);
+      const x1 = x * cy - z * sy;
+      const z1 = x * sy + z * cy;
+      const y2 = y * cp - z1 * sp;
+      const z2 = y * sp + z1 * cp;
+      const base = Math.min(w * 0.72, h * 1.15);
+      const scale = base / (4.8 + z2);
+      return {
+        x: w / 2 + x1 * scale,
+        y: h / 2 - y2 * scale,
+        z: z2
+      };
+    }
+
+    function drawLine3D(p1, p2, color, width, dash = []) {
+      const w = canvas.clientWidth || 640;
+      const h = canvas.clientHeight || 360;
+      const a = project(p1[0], p1[1], p1[2], w, h);
+      const b = project(p2[0], p2[1], p2[2], w, h);
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.lineCap = 'round';
+      ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function render() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = canvas.clientWidth || 640;
+      const ch = canvas.clientHeight || 360;
+      if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
+        canvas.width = Math.round(cw * dpr);
+        canvas.height = Math.round(ch * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, cw, ch);
+
+      if (targetYaw !== null) {
+        yaw += (targetYaw - yaw) * 0.12;
+        pitch += (targetPitch - pitch) * 0.12;
+        if (Math.abs(targetYaw - yaw) < 0.002 && Math.abs(targetPitch - pitch) < 0.002) {
+          targetYaw = null;
+          targetPitch = null;
+        }
+      } else if (autoRotate && !isDragging) {
+        yaw += 0.0045;
+      }
+
+      const expY = explodeFactor * 0.45;
+      const expZ = explodeFactor * 0.25;
+
+      // 1. Concrete Outline
+      if (buildupStep >= 1) {
+        const corners = [
+          [-L, -H, -W], [L, -H, -W], [L, H, -W], [-L, H, -W],
+          [-L, -H,  W], [L, -H,  W], [L, H,  W], [-L, H,  W]
+        ];
+        const edges = [
+          [0,1],[1,2],[2,3],[3,0],
+          [4,5],[5,6],[6,7],[7,4],
+          [0,4],[1,5],[2,6],[3,7]
+        ];
+        edges.forEach(([i, j]) => {
+          drawLine3D(corners[i], corners[j], 'rgba(69, 70, 77, 0.55)', 1.25);
+        });
+      }
+
+      // 2. Stirrups (Amber #D97706)
+      if (buildupStep >= 3) {
+        const nStirrups = 14;
+        const sw = W - 0.08;
+        const sh = H - 0.09;
+        for (let i = 0; i < nStirrups; i++) {
+          const x = -L + 0.15 + (i / (nStirrups - 1)) * (2 * L - 0.3);
+          const pts = [
+            [x, -sh, -sw + expZ], [x, -sh, sw + expZ],
+            [x,  sh,  sw + expZ], [x,  sh, -sw + expZ]
+          ];
+          for (let k = 0; k < 4; k++) {
+            drawLine3D(pts[k], pts[(k + 1) % 4], '#D97706', 1.8);
+          }
+        }
+      }
+
+      // 3. Bottom Main Bars (Blue #2563EB)
+      if (buildupStep >= 2) {
+        const zOffsets = [-W + 0.12, 0, W - 0.12];
+        zOffsets.forEach(z => {
+          drawLine3D([-L + 0.08, -H + 0.11 - expY, z], [L - 0.08, -H + 0.11 - expY, z], '#2563EB', 3.4);
+        });
+      }
+
+      // 4. Top Bars (Red #DC2626)
+      if (buildupStep >= 4) {
+        const zOffsets = [-W + 0.12, 0, W - 0.12];
+        zOffsets.forEach(z => {
+          drawLine3D([-L + 0.08, H - 0.11 + expY, z], [L - 0.08, H - 0.11 + expY, z], '#DC2626', 3.0);
+        });
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      targetYaw = null;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      yaw += (e.clientX - lastX) * 0.008;
+      pitch = Math.max(-0.8, Math.min(0.8, pitch + (e.clientY - lastY) * 0.006));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
+
+    function setCameraMode(mode) {
+      document.querySelectorAll('.cam-btn').forEach(b => {
+        b.classList.remove('bg-light-primary', 'text-light-on-primary');
+        b.classList.add('text-light-on-surface-variant');
+      });
+      const active = document.getElementById('v-' + mode);
+      active.classList.add('bg-light-primary', 'text-light-on-primary');
+      active.classList.remove('text-light-on-surface-variant');
+
+      if (mode === 'iso') { targetYaw = -0.58; targetPitch = 0.28; }
+      if (mode === 'section') { targetYaw = Math.PI / 2; targetPitch = 0.0; autoRotate = false; updateOrbitIcon(); }
+      if (mode === 'side') { targetYaw = 0; targetPitch = 0.0; autoRotate = false; updateOrbitIcon(); }
+    }
+
+    function setStageExplode(val) {
+      explodeFactor = Number(val) / 100;
+    }
+
+    function setStageStep(btn, step) {
+      buildupStep = step;
+      document.querySelectorAll('.step-btn').forEach(b => {
+        b.classList.remove('bg-light-surface-container', 'text-light-on-surface');
+        b.classList.add('text-light-on-surface-variant');
+      });
+      btn.classList.add('bg-light-surface-container', 'text-light-on-surface');
+      btn.classList.remove('text-light-on-surface-variant');
+    }
+
+    function updateOrbitIcon() {
+      document.getElementById('orbit-icon').textContent = autoRotate ? 'pause' : 'play_arrow';
+    }
+
+    function toggleStageOrbit() {
+      autoRotate = !autoRotate;
+      updateOrbitIcon();
+    }
+
+    requestAnimationFrame(render);
+  </script>
+
+
+</body></html>
