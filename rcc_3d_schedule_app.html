@@ -198,6 +198,45 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
   #mobileNav{gap:4px}
   #mobileNav .btn{min-width:0}
 }
+
+/* CAD workspace shell (Rebar3D reference layout) */
+#appHeader{height:36px;padding:0 12px}
+#appBrand{gap:7px}
+#appBrandMark{width:24px;height:24px}
+#appBrand strong{font-size:14px}
+#appBrand small{font-size:9px}
+#headerContext{border:0;background:transparent;padding:0}
+#headerHistory .btn{min-height:28px;height:28px;padding:3px 8px;font-size:11px}
+#headerUnits{height:28px;min-height:28px;padding:1px 6px;border-radius:6px}
+#headerUnits select{min-height:26px;height:26px}
+#cadRibbon{height:76px;background:var(--surface);border-bottom:1px solid var(--line)}
+#cadRibbonTabs{height:28px;padding:0 12px;border-bottom:1px solid #e2e2e9;display:flex;align-items:center;gap:2px}
+.cad-ribbon-tab{height:28px;padding:0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mute);font-size:12px;font-weight:600;cursor:pointer}
+.cad-ribbon-tab.on{border-bottom-color:var(--primary);color:var(--ink);background:#fff}
+#cadRibbonPanels{height:48px;padding:6px 12px;display:flex;align-items:center;gap:16px;background:var(--panel);overflow-x:auto}
+.cad-ribbon-panel{display:flex;align-items:center;gap:16px;min-width:max-content}
+.cad-ribbon-panel.hidden{display:none}
+.cad-ribbon-group{display:flex;align-items:center;gap:4px;padding-right:16px;border-right:1px solid var(--line)}
+.cad-ribbon-group:last-child{border-right:0}
+.cad-ribbon-panel .btn{min-height:30px;height:30px;padding:4px 8px;font-size:11px}
+#app{grid-template-columns:272px minmax(420px,1fr) 316px;height:calc(100dvh - 36px - 76px - 32px);min-height:520px}
+#left{padding:12px}
+#right{padding:12px}
+#inspectorTabs{top:-12px}
+#mobileNav{display:none}
+#cadStatusBar{height:32px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);background:var(--surface);font-size:11px}
+#cadStatusBar .command{display:flex;align-items:center;gap:6px;min-width:0}
+#cadStatusBar .command span:last-child{color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cadStatusTools{display:flex;align-items:center;gap:4px}
+#cadStatusTools button{height:24px;min-height:24px;padding:2px 8px;font:500 11px 'Spline Sans Mono',monospace}
+@media(max-width:1100px){
+  #cadRibbon{display:none}
+  #cadStatusBar{display:none}
+  #app{height:auto;min-height:calc(100dvh - 56px);grid-template-columns:none}
+  #appHeader{height:56px}
+  #mobileNav{display:flex}
+  #left,#right{padding:12px}
+}
 </style>
 </head>
 <body>
@@ -209,6 +248,63 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <label id="headerUnits">Display units<select id="units"><option value="mm">mm</option><option value="in">in</option></select></label>
   </div>
 </header>
+<section id="cadRibbon" aria-label="CAD ribbon">
+  <div id="cadRibbonTabs" role="tablist" aria-label="Ribbon tabs">
+    <button class="cad-ribbon-tab on" type="button" role="tab" aria-selected="true" data-ribbon="detailing">Detailing</button>
+    <button class="cad-ribbon-tab" type="button" role="tab" aria-selected="false" data-ribbon="teaching">Teaching</button>
+    <button class="cad-ribbon-tab" type="button" role="tab" aria-selected="false" data-ribbon="export">Schedules &amp; Export</button>
+  </div>
+  <div id="cadRibbonPanels">
+    <div class="cad-ribbon-panel" data-ribbon-panel="detailing">
+      <div class="cad-ribbon-group" id="cadMemberGroup">
+        <button class="btn on" type="button" data-member-ribbon="beam">Beam</button>
+        <button class="btn" type="button" data-member-ribbon="col">Column</button>
+        <button class="btn" type="button" data-member-ribbon="wall">Wall</button>
+        <button class="btn" type="button" data-member-ribbon="foot">Footing</button>
+        <button class="btn" type="button" data-member-ribbon="slab">Slab</button>
+      </div>
+      <div class="cad-ribbon-group">
+        <button class="btn on" type="button" data-v="iso">Isometric</button>
+        <button class="btn" type="button" data-v="sec">Section</button>
+        <button class="btn" type="button" data-v="side">Side</button>
+        <button class="btn" type="button" data-v="top">Top</button>
+      </div>
+      <div class="cad-ribbon-group">
+        <button class="btn" type="button" data-camera="reset">Fit</button>
+        <button class="btn" type="button" id="cadMeasure">Measure</button>
+        <button class="btn" type="button" id="cadDxf">DXF</button>
+        <button class="btn" type="button" id="cadPng">PNG</button>
+      </div>
+    </div>
+    <div class="cad-ribbon-panel hidden" data-ribbon-panel="teaching">
+      <div class="cad-ribbon-group">
+        <select id="cadPreset" aria-label="Textbook example">
+          <option value="">Choose an example</option>
+          <option value="ss-beam">Simply supported beam</option>
+          <option value="cantilever">Cantilever beam</option>
+          <option value="column-ties">Column with ties</option>
+          <option value="one-way-slab">One-way slab</option>
+        </select>
+        <button class="btn" type="button" id="cadLoadPreset">Load example</button>
+      </div>
+      <div class="cad-ribbon-group">
+        <button class="btn" type="button" id="cadChallenge">Hidden-answer exercise</button>
+        <button class="btn" type="button" id="cadPrintAssignment">Print worksheet</button>
+      </div>
+    </div>
+    <div class="cad-ribbon-panel hidden" data-ribbon-panel="export">
+      <div class="cad-ribbon-group">
+        <button class="btn" type="button" id="cadImportCsv">Import CSV</button>
+        <button class="btn" type="button" id="cadCopyCsv">Copy Schedule CSV</button>
+        <button class="btn" type="button" id="cadOptimize">12 m Cut Plan</button>
+      </div>
+      <div class="cad-ribbon-group">
+        <button class="btn" type="button" id="cadSaveJson">Save JSON</button>
+        <button class="btn" type="button" id="cadShare">Share link</button>
+      </div>
+    </div>
+  </div>
+</section>
 <nav id="mobileNav" aria-label="Mobile panels">
   <button class="btn on" data-panel="input" aria-label="Member input"><span class="material-symbols-outlined" aria-hidden="true">edit_note</span><span>Input</span></button>
   <button class="btn" data-panel="results" aria-label="Member results"><span class="material-symbols-outlined" aria-hidden="true">table_chart</span><span>Results</span></button>
@@ -282,6 +378,14 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     </div>
   </aside>
 </div>
+<footer id="cadStatusBar" aria-label="CAD status bar">
+  <div class="command"><strong>Command:</strong><span id="cadCommandText">REBAR3D · Select a member</span></div>
+  <div id="cadStatusTools">
+    <button class="btn" type="button" id="cadStatusUnits">MM</button>
+    <button class="btn on" type="button" id="cadStatusLabels">LABELS</button>
+    <span>AUTO-SAVED</span>
+  </div>
+</footer>
 <section id="assignmentSheet"></section>
 <script>
 const FIELDS={
@@ -1770,6 +1874,56 @@ addEventListener('message',e=>{
   else if(e.data.action==='explode'){exT=exT>.1?0:.65;$('#ex').value=Math.round(exT*100);requestRender()}
   else if(e.data.action==='reset'){exT=0;$('#ex').value=0;view('iso')}
 });
+(function initCadRibbon(){
+  document.querySelectorAll('.cad-ribbon-tab').forEach(tab=>{
+    tab.onclick=()=>{
+      document.querySelectorAll('.cad-ribbon-tab').forEach(b=>{
+        b.classList.toggle('on',b===tab);
+        b.setAttribute('aria-selected',String(b===tab));
+      });
+      document.querySelectorAll('[data-ribbon-panel]').forEach(panel=>{
+        panel.classList.toggle('hidden',panel.dataset.ribbonPanel!==tab.dataset.ribbon);
+      });
+    };
+  });
+  document.querySelectorAll('[data-member-ribbon]').forEach(button=>{
+    button.onclick=()=>{
+      document.querySelectorAll('[data-member-ribbon]').forEach(b=>b.classList.toggle('on',b===button));
+      S.type=button.dataset.memberRibbon;
+      save();
+      refresh(true);
+    };
+  });
+  $('#cadMeasure').onclick=()=>$('#meas').click();
+  $('#cadDxf').onclick=()=>$('#dxf').click();
+  $('#cadPng').onclick=()=>$('#saveImage').click();
+  $('#cadLoadPreset').onclick=()=>{const value=$('#cadPreset').value;if(value)loadPreset(value)};
+  $('#cadChallenge').onclick=()=>$('#startChallenge').click();
+  $('#cadPrintAssignment').onclick=()=>$('#printAssignment').click();
+  $('#cadImportCsv').onclick=()=>$('#imp').click();
+  $('#cadCopyCsv').onclick=()=>$('#exp').click();
+  $('#cadOptimize').onclick=()=>{
+    selectInspectorPanel('cutplan');
+    $('#cutPlan').click();
+  };
+  $('#cadSaveJson').onclick=()=>$('#expProj').click();
+  $('#cadShare').onclick=()=>$('#shareProj').click();
+  $('#cadStatusUnits').onclick=()=>{
+    const next=$('#units').value==='mm'?'in':'mm';
+    $('#units').value=next;
+    $('#units').dispatchEvent(new Event('change',{bubbles:true}));
+  };
+  $('#units').addEventListener('change',()=>{
+    $('#cadStatusUnits').textContent=$('#units').value.toUpperCase();
+  });
+  $('#cadStatusLabels').onclick=()=>{
+    $('#ann').click();
+    $('#cadStatusLabels').classList.toggle('on',$('#ann').classList.contains('on'));
+  };
+  const updateCadCommand=()=>{$('#cadCommandText').textContent=`REBAR3D · ${NAMES[S.type]} ${mem()?.id||''} · ${S.cfg.fck?`M${S.cfg.fck}`:''}`};
+  setInterval(updateCadCommand,500);
+  updateCadCommand();
+})();
 refresh(true);resize();openSharedProject();
 if(APP_PARAMS.get('example')==='ss-beam'&&!location.hash)loadPreset('ss-beam');
 </script>
