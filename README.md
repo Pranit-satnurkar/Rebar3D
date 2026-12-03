@@ -8,7 +8,7 @@ A browser-based reinforced concrete (RCC) teaching and screening aid. Create and
 
 - Teaching build-up mode for concrete outline, main bars, links/ties, secondary bars, and the complete cage.
 - Worked cut-length, total-length, and bar-mass calculations for the selected member.
-- One-click beam, cantilever, tied-column, and one-way-slab textbook examples.
+- One-click beam, cantilever, tied-column, circular-column helix and separate-hoop, one-way/two-way slab, retaining-wall, and Zone V beam-end screening examples.
 - Hidden-answer schedule exercises with answer feedback that does not reveal the expected values, plus a printable assignment worksheet.
 - Class/projector display mode with larger labels and controls.
 - Beam, column, retaining wall, footing, and slab schedules.
@@ -54,6 +54,8 @@ Smart input supports beams, columns, slabs, footings, and retaining walls. It on
 - Click an input validation error to jump to its field. Detailing warnings are shown separately.
 - In **Results → BBS cut-length source**, keep the calculated estimate or enter the shape/profile, dimensions, and cut length for every bar group from approved drawings. Drawing values are used only when every group is complete; stock-cut optimization is blocked while any drawing-based BBS is incomplete. These entries update schedule quantities, not the schematic 3D cage, and are not independently validated.
 - Choose a textbook example and load it as a starting point. Use **Build-up mode** to step through the reinforcement layers, **Worked calculations** to inspect the app's arithmetic, or **Class / projector mode** for larger controls and labels.
+- Example presets are illustrative learning specimens only. The Zone V beam preset enables the app's limited seismic screen; it is not a seismic design. Slab panels have no support/load analysis, and the retaining-wall specimen does not assess earth pressure or stability.
+- Circular columns offer separate hoops and a continuous helix as distinct transverse-reinforcement arrangements. The helix preview/BBS length is an estimate that excludes end anchorage and extra end turns; the app does not check the volumetric ratio or calculate the IS 456 axial-strength increase associated with helical reinforcement. Neither model is fabrication-ready.
 - **Start hidden-answer exercise** presents a schedule prompt and checks entered bar values without disclosing the expected values. **Print one-page assignment** creates a blank worksheet for class.
 - Select a seismic zone to activate the limited seismic screens where available. For beam action checks, enter a **factored** full-span UDL; the model assumes a simply supported beam and applies no additional load factors.
 
@@ -71,11 +73,14 @@ Smart input supports beams, columns, slabs, footings, and retaining walls. It on
 
 - The textbook presets are illustrative classroom examples, not engineered designs. Preset reinforcement is not proof of adequacy for any real structure.
 - Worked calculations explain this app's formulas and simplifying assumptions. They are intended for teaching and should be compared with the applicable standard, drawings, and instructor guidance.
+- Slab and footing mesh positions are symmetric about the panel centre; the actual interval is adjusted to evenly fit the available centreline span without exceeding entered maximum spacing. Straight mesh cut-length estimates subtract the bar diameter as well as twice the cover; verify all bar lengths against approved detailing.
 - Hidden-answer exercises are client-side learning checks, not secure assessment or anti-cheating controls. Their example data is delivered to the browser.
 - Quantities and costs are estimates derived from the entered geometry, reinforcement, member counts, and rates. Check project inputs and assumptions before using exported results.
 - Calculated BBS profile labels are descriptive app references, not official IS 2502 shape codes. Their dimensions and cut lengths use simplified assumptions; no fabrication-ready hook, bend-radius, anchorage, or splice schedule is derived. Drawing-based BBS entries are user-supplied values, not independently checked against the drawing, code, or fabrication requirements. Verify the approved drawing revision before fabrication.
+- A modeled continuous column helix uses an evenly adjusted pitch not greater than the entered maximum. Its estimated cut length omits end anchorage, extra end turns, fabrication tolerances, and laps; the preview does not establish code-compliant helical confinement or qualify any axial-load benefit.
 - Stock-bar optimization uses a first-fit decreasing heuristic, rounds cuts up to whole millimetres, and reports pieces longer than 12 m separately. It does not account for saw kerf, stock availability, or designed splices.
 - Detailing checks are not a structural analysis or design approval. The IS 13920:2016 and UDL features are limited screening aids, not complete detailing or capacity design. Verify applicable standards, project requirements, and calculations independently with a qualified structural engineer.
+- Check applicable editions and amendments through the [BIS Know Your Standards portal](https://standards.bis.gov.in/website/know-your-standards); in-app clause labels are informative references, not a standards compliance certificate.
 - Seismic checks are limited IS 13920:2016 screening rules for selected beam/column members; they do not establish seismic-zone applicability or check joints, system classification, ductility analysis, complete confinement, lap zones, or strong-column/weak-beam behavior. Zone II is not assessed.
 - UDL calculations are preliminary rectangular singly reinforced beam screens only. The entered UDL must already be factored and include all loads. The flexural screen ignores compression reinforcement and flange action; the shear check compares average shear stress to a code upper-bound stress and does not calculate concrete-plus-stirrup shear capacity. Do not use these results as a design certificate.
 - DXF geometry is exported as faceted 3DFACE entities, not native AutoCAD solid objects.

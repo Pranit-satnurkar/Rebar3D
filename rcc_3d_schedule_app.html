@@ -9,6 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL@20..48,400,0..1&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="member-input-parser.js"></script>
+<script src="reinforcement-layout.js"></script>
 <style>
 :root{--bg:#fcf8fa;--panel:#f6f3f5;--line:#c6c6cd;--ink:#1b1b1d;--mute:#45464d;--soft:#f0edef;--primary:#0f172a;--surface:#fff;--rebar-top:#dc2626;--rebar-bottom:#2563eb;--rebar-stirrup:#d97706;--success:#16a34a;--warning:#b45309;--shadow:0 8px 24px rgba(27,27,29,.08);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -331,6 +332,11 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
           <option value="cantilever">Cantilever beam</option>
           <option value="column-ties">Column with ties</option>
           <option value="one-way-slab">One-way slab</option>
+          <option value="zone-v-beam">Zone V beam-end screen</option>
+          <option value="circular-column">Circular column with continuous helix</option>
+          <option value="circular-hoops">Circular column with separate hoops</option>
+          <option value="two-way-slab">Two-way slab panel</option>
+          <option value="retaining-wall">Retaining wall cage</option>
         </select>
         <button class="btn" type="button" id="cadLoadPreset">Load example</button>
       </div>
@@ -394,7 +400,7 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
     <details id="teaching">
       <summary>Teaching tools</summary>
       <div class="teaching-content">
-        <label>Textbook example<select id="preset"><option value="">Choose an example</option><option value="ss-beam">Simply supported beam</option><option value="cantilever">Cantilever beam</option><option value="column-ties">Column with ties</option><option value="one-way-slab">One-way slab</option></select></label>
+        <label>Textbook example<select id="preset"><option value="">Choose an example</option><option value="ss-beam">Simply supported beam</option><option value="cantilever">Cantilever beam</option><option value="column-ties">Column with ties</option><option value="one-way-slab">One-way slab</option><option value="zone-v-beam">Zone V beam-end screen</option><option value="circular-column">Circular column with continuous helix</option><option value="circular-hoops">Circular column with separate hoops</option><option value="two-way-slab">Two-way slab panel</option><option value="retaining-wall">Retaining wall cage</option></select></label>
         <div class="row"><button class="btn" id="loadPreset">Load example</button><button class="btn" id="startChallenge">Start hidden-answer exercise</button></div>
         <div class="row"><button class="btn" id="buildToggle">Build-up mode: off</button><button class="btn" id="projectorToggle">Class / projector mode: off</button></div>
         <label>Build-up step<div class="row" style="align-items:center"><input id="buildStage" type="range" min="0" max="4" value="4"><span id="buildStageLabel">Complete cage</span></div></label>
@@ -450,11 +456,11 @@ body.print-assignment{page:assignment;font:11pt/1.35 Arial,sans-serif}body.print
 <script>
 const FIELDS={
 beam:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm), left end'],['D2','Depth at right end (mm, 0 = same)'],['L','Length L (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['wu','Factored full-span UDL wᵤ (kN/m; 0 = off)'],['ds','Monolithic slab depth (mm)'],['#','Reinforcement'],['auto','Reinforcement count mode'],['astB','Bottom steel required (mm², 0 = use nos)'],['astT','Top steel required (mm², 0 = use nos)'],['topN','Top bars (nos)'],['topD','Top dia (mm)'],['top2N','Top layer 2 (nos)'],['top2D','Top layer 2 dia (mm)'],['top2Cut','Top layer 2 stops from support (mm, 0 = full)'],['exN','Support top steel per end (nos)'],['exD','Support top steel dia (mm)'],['exLen','Support top steel length (mm)'],['anc','Extra anchorage each end (mm)'],['bentN','Bottom bars bent up (nos)'],['bentX','Bend start from support (mm)'],['botN','Bottom bars (nos)'],['botD','Bottom dia (mm)'],['bot2N','Bottom layer 2 (nos)'],['bot2D','Bottom layer 2 dia (mm)'],['bot2Cut','Bottom layer 2 stops from support (mm, 0 = full)'],['sideN','Side bars per face (nos)'],['sideD','Side dia (mm)'],['stD','Stirrup dia (mm)'],['legs','Stirrup legs'],['s1','Spacing, support zones (mm)'],['s2','Spacing, mid zone (mm)']],
-col:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm)'],['H','Height H (mm)'],['shape','Cross-section'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Reinforcement'],['auto','Reinforcement count mode'],['pc','Steel % of gross area (auto, min 0.8)'],['vN','Vertical bars (nos)'],['vD','Vertical dia (mm)'],['lap','Lap length (× dia)'],['stD','Tie dia (mm)'],['s','Tie spacing (mm)']],
+col:[['#','Geometry'],['id','Mark','t'],['b','Width b (mm)'],['D','Depth D (mm)'],['H','Height H (mm)'],['shape','Cross-section'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Reinforcement'],['tieForm','Transverse reinforcement'],['auto','Reinforcement count mode'],['pc','Steel % of gross area (auto, min 0.8)'],['vN','Vertical bars (nos)'],['vD','Vertical dia (mm)'],['lap','Lap length (× dia)'],['stD','Tie / helix dia (mm)'],['s','Tie spacing / helix pitch (mm)']],
 wall:[['#','Geometry'],['id','Mark','t'],['L','Length L (mm)'],['H','Stem height H (mm)'],['t','Stem thickness (mm)'],['B','Base width B (mm)'],['T','Base thickness (mm)'],['Lt','Toe length (mm)'],['c','Clear cover (mm)'],['nos','Nos of members'],['#','Stem reinforcement'],['v1D','Earth face vertical dia'],['v1S','Earth face vertical spacing'],['v2D','Front face vertical dia'],['v2S','Front face vertical spacing'],['hD','Horizontal dia (each face)'],['hS','Horizontal spacing'],['#','Base reinforcement'],['btD','Transverse dia (top and bottom)'],['btS','Transverse spacing'],['blD','Longitudinal dia (top and bottom)'],['blS','Longitudinal spacing']]};
 const DEF={
 beam:{id:'B1',b:300,D:600,L:5000,c:25,nos:1,wu:0,ds:0,topN:3,topD:16,top2N:0,top2D:16,top2Cut:0,botN:3,botD:20,bot2N:0,bot2D:20,bot2Cut:0,exN:0,exD:16,exLen:1500,anc:0,bentN:0,bentX:600,D2:0,auto:1,astB:0,astT:0,sideN:0,sideD:12,stD:8,legs:2,s1:150,s2:200},
-col:{id:'C1',b:300,D:450,H:3000,shape:0,auto:1,pc:0.8,c:40,nos:1,vN:8,vD:16,lap:50,stD:8,s:150},
+col:{id:'C1',b:300,D:450,H:3000,shape:0,tieForm:0,auto:1,pc:0.8,c:40,nos:1,vN:8,vD:16,lap:50,stD:8,s:150},
 wall:{id:'RW1',L:6000,H:3000,t:300,B:2200,T:400,Lt:500,c:50,nos:1,v1D:16,v1S:150,v2D:10,v2S:200,hD:10,hS:200,btD:12,btS:150,blD:10,blS:200}};
 const NAMES={beam:'Beam',col:'Column',wall:'Retaining wall',foot:'Footing',slab:'Slab'};
 const PL={beam:'Beams',col:'Columns',wall:'Walls',foot:'Footings',slab:'Slabs'};
@@ -471,16 +477,22 @@ const FORM_ADVANCED={
 };
 const FORM_CHOICES={
  shape:[['0','Rectangular'],['1','Circular']],
+ tieForm:[['0','Separate ties / circular hoops'],['1','Continuous helix (circular only)']],
  legs:[['2','2 legs'],['4','4 legs']]
 };
 const PRESETS={
  'ss-beam':{title:'Simply supported beam',type:'beam',member:{...DEF.beam,id:'B-SS',b:250,D:450,L:5000,c:25,auto:0,topN:2,topD:12,botN:3,botD:16,top2N:0,bot2N:0,stD:8,s1:100,s2:150,wu:0},fields:['botN','botD','topN','topD','stD','s1','s2'],prompt:'Enter the bottom and top longitudinal bars and the two stirrup-zone spacings for this example.'},
  cantilever:{title:'Cantilever beam',type:'beam',member:{...DEF.beam,id:'B-CAN',b:250,D:450,L:2500,c:25,auto:0,topN:3,topD:16,botN:2,botD:12,exN:2,exD:16,exLen:1500,stD:8,s1:100,s2:150,wu:0},fields:['topN','topD','exN','exD','botN','botD','stD','s1','s2'],prompt:'Enter the top tension bars, support bars, bottom bars, and stirrup spacing for the cantilever example.'},
  'column-ties':{title:'Column with ties',type:'col',member:{...DEF.col,id:'C-TIE',b:300,D:300,H:3000,c:40,auto:0,vN:8,vD:16,stD:8,s:150},fields:['vN','vD','stD','s'],prompt:'Enter the longitudinal bar count and diameter, plus tie diameter and spacing.'},
- 'one-way-slab':{title:'One-way slab',type:'slab',member:{...DEF.slab,id:'S-1W',L:5000,B:3000,T:150,c:20,bxD:10,bxS:150,byD:8,byS:200,txD:0,txS:200,tyD:0,tyS:200},fields:['bxD','bxS','byD','byS'],prompt:'Enter the bottom mesh diameters and spacing in each direction. The shorter span direction is the primary direction in this teaching example.'}
+ 'one-way-slab':{title:'One-way slab',type:'slab',member:{...DEF.slab,id:'S-1W',L:5000,B:3000,T:150,c:20,bxD:10,bxS:150,byD:8,byS:200,txD:0,txS:200,tyD:0,tyS:200},fields:['bxD','bxS','byD','byS'],prompt:'Enter the bottom mesh diameters and spacing in each direction. The shorter span direction is the primary direction in this teaching example.'},
+ 'zone-v-beam':{title:'Zone V beam-end screen',type:'beam',config:{seismicZone:'V'},member:{...DEF.beam,id:'B-ZV',b:300,D:500,L:5000,c:40,auto:0,topN:3,topD:16,botN:3,botD:16,exN:0,stD:10,s1:100,s2:150,wu:0},fields:['topN','topD','botN','botD','stD','s1','s2'],prompt:'Enter the reinforcement shown in this teaching specimen. The Zone V checks are limited beam-end screening only, not a seismic design.'},
+ 'circular-column':{title:'Circular column with continuous helix',type:'col',member:{...DEF.col,id:'C-HELIX',b:450,D:450,H:3000,shape:1,tieForm:1,c:40,auto:0,vN:8,vD:20,stD:10,s:100,lap:50},fields:['vN','vD','stD','s'],prompt:'Enter the longitudinal bars and helical bar diameter and pitch for this circular-column specimen. End anchorage and helix design checks are not part of this exercise.'},
+ 'circular-hoops':{title:'Circular column with separate hoops',type:'col',member:{...DEF.col,id:'C-HOOPS',b:450,D:450,H:3000,shape:1,tieForm:0,c:40,auto:0,vN:8,vD:20,stD:10,s:100,lap:50},fields:['vN','vD','stD','s'],prompt:'Enter the longitudinal bars and separate circular-hoop diameter and spacing for this tied-column specimen.'},
+ 'two-way-slab':{title:'Two-way slab panel',type:'slab',member:{...DEF.slab,id:'S-2W',L:4800,B:3600,T:180,c:20,bxD:12,bxS:150,byD:10,byS:175,txD:10,txS:180,tyD:10,tyS:180},fields:['bxD','bxS','byD','byS','txD','txS','tyD','tyS'],prompt:'Enter the illustrative bottom and top mesh in both directions. This panel has no support, load, deflection, punching, or structural analysis.'},
+ 'retaining-wall':{title:'Retaining wall cage',type:'wall',member:{...DEF.wall,id:'RW-TEACH',L:6000,H:3500,t:300,B:2500,T:500,Lt:600,c:50,v1D:16,v1S:150,v2D:12,v2S:200,hD:10,hS:200,btD:12,btS:150,blD:12,blS:200},fields:['v1D','v1S','v2D','v2S','hD','hS','btD','btS','blD','blS'],prompt:'Enter the illustrative stem and base reinforcement schedule. Earth pressure, stability, drainage, foundation, and structural design are not evaluated.'}
 };
-const COL={'Top bars':'#d62828','Bottom bars':'#1d4ed8','Side bars':'#0d9488','Stirrups':'#d97706','Vertical bars':'#d62828','Ties':'#d97706','Stem vertical, earth face':'#d62828','Stem vertical, front face':'#7c3aed','Horizontal, both faces':'#0d9488','Base transverse, top+bottom':'#1d4ed8','Base longitudinal, top+bottom':'#d97706','Top bars L2':'#be185d','Bottom bars L2':'#0891b2','Support top steel':'#65a30d','Inner stirrups':'#a16207','Bent-up bars':'#9333ea','Mesh bottom X':'#1d4ed8','Mesh bottom Y':'#0891b2','Mesh top X':'#d62828','Mesh top Y':'#be185d'};
-const LAY={'Bent-up bars':'main','Mesh bottom X':'main','Mesh bottom Y':'main','Top bars L2':'main','Bottom bars L2':'main','Support top steel':'main','Top bars':'main','Bottom bars':'main','Vertical bars':'main','Stem vertical, earth face':'main','Base transverse, top+bottom':'main'};
+const COL={'Top bars':'#d62828','Bottom bars':'#1d4ed8','Side bars':'#0d9488','Stirrups':'#d97706','Vertical bars':'#d62828','Ties':'#d97706','Helical reinforcement':'#d97706','Stem vertical, earth face':'#d62828','Stem vertical, front face':'#7c3aed','Horizontal, both faces':'#0d9488','Base transverse, top+bottom':'#1d4ed8','Base longitudinal, top+bottom':'#d97706','Top bars L2':'#be185d','Bottom bars L2':'#0891b2','Support top steel':'#65a30d','Inner stirrups':'#a16207','Bent-up bars':'#9333ea','Mesh bottom X':'#1d4ed8','Mesh bottom Y':'#0891b2','Mesh top X':'#d62828','Mesh top Y':'#be185d'};
+const LAY={'Bent-up bars':'main','Mesh bottom X':'main','Mesh bottom Y':'main','Top bars L2':'main','Bottom bars L2':'main','Support top steel':'main','Top bars':'main','Bottom bars':'main','Vertical bars':'main','Helical reinforcement':'sec','Stem vertical, earth face':'main','Base transverse, top+bottom':'main'};
 const CM={},snaps=[];
 const cm=h=>CM[h]||(CM[h]=new THREE.MeshLambertMaterial({color:h}));
 let S;
@@ -506,7 +518,7 @@ const fieldLabel=f=>{
 };
 const TB={20:1.2,25:1.4,30:1.5,35:1.7,40:1.9},Ld=(d,comp)=>.87*S.cfg.fy*d/(4*(TB[S.cfg.fck]||1.9)*1.6*(comp?1.25:1));
 let exList=[],exS=1,exT=0,exF=0;
-const EX=(nm,p)=>({'Top bars':V3(0,1,0),'Top bars L2':V3(0,1.6,0),'Support top steel':V3(0,.8,0),'Bent-up bars':V3(0,.5,0),'Mesh bottom X':V3(0,-1,0),'Mesh bottom Y':V3(0,-1.6,0),'Mesh top X':V3(0,1,0),'Mesh top Y':V3(0,1.6,0),'Bottom bars':V3(0,-1,0),'Bottom bars L2':V3(0,-1.6,0),'Side bars':V3((Math.sign(p.x)||1)*1.2,0,0),'Vertical bars':V3(Math.sign(p.x),Math.sign(p.y),0),'Stem vertical, earth face':V3(1,0,0),'Stem vertical, front face':V3(-1,0,0),'Horizontal, both faces':V3(0,.8,0),'Base transverse, top+bottom':V3(0,-1,0),'Base longitudinal, top+bottom':V3(0,-1.8,0)})[nm]||V3(0,0,0);
+const EX=(nm,p)=>({'Top bars':V3(0,1,0),'Top bars L2':V3(0,1.6,0),'Support top steel':V3(0,.8,0),'Bent-up bars':V3(0,.5,0),'Mesh bottom X':V3(0,-1,0),'Mesh bottom Y':V3(0,-1.6,0),'Mesh top X':V3(0,1,0),'Mesh top Y':V3(0,1.6,0),'Bottom bars':V3(0,-1,0),'Bottom bars L2':V3(0,-1.6,0),'Side bars':V3((Math.sign(p.x)||1)*1.2,0,0),'Vertical bars':V3(Math.sign(p.x),Math.sign(p.y),0),'Helical reinforcement':V3(1,0,0),'Stem vertical, earth face':V3(1,0,0),'Stem vertical, front face':V3(-1,0,0),'Horizontal, both faces':V3(0,.8,0),'Base transverse, top+bottom':V3(0,-1,0),'Base longitudinal, top+bottom':V3(0,-1.8,0)})[nm]||V3(0,0,0);
 const save=()=>{invalidateDuplicateIndex();try{localStorage.setItem('rcc3d_v1',JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const fmt=(v,d)=>(+v).toLocaleString('en-IN',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -588,7 +600,13 @@ function calc(type,m){if(validate(type,m).e.length)return {conc:0,shut:0,bars:[]
     const {b,D,H,c,vN,vD,lap,stD,s}=m;
     const circ=+m.shape===1;conc=(circ?Math.PI/4*D*D:b*D)*H/1e9;shut=(circ?Math.PI*D:2*(b+D))*H/1e6;
     add('Vertical bars',vD,vN,H+lap*vD,'main','Straight + lap allowance (SL)',`Column height ${fmt(H,0)} mm + lap ${fmt(lap*vD,0)} mm`);
-    add('Ties',stD,stirZ(H,c,s,s).length,circ?Math.PI*(D-2*c-stD)+2*Math.max(10*stD,75)-2*3*stD:stirLen(b,D,c,stD),'sec',circ?'Circular tie (CT)':'Closed link (LK)',circ?`Tie centreline diameter approx. ${fmt(D-2*c-stD,0)} mm; hook allowance included`:`Approx. outer ${fmt(b,0)} × ${fmt(D,0)} mm; 135° hooks and bend deductions included`);
+    if(circ&&+m.tieForm===1){
+      const helix=ReinforcementLayout.helicalLayout(H,c,D,stD,s);
+      if(helix)add('Helical reinforcement',stD,1,helix.length,'sec','Continuous helix (HE)',`Centreline diameter ${fmt(helix.centerlineDiameter,0)} mm; ${helix.turns} turns at approx. ${fmt(helix.pitch,1)} mm pitch; end anchorage excluded`);
+    }else{
+      const count=stirZ(H,c,s,s).length;
+      add('Ties',stD,count,circ?Math.PI*(D-2*c-stD)+2*Math.max(10*stD,75)-2*3*stD:stirLen(b,D,c,stD),'sec',circ?'Circular tie (CT)':'Closed link (LK)',circ?`Tie centreline diameter approx. ${fmt(D-2*c-stD,0)} mm; hook allowance included`:`Approx. outer ${fmt(b,0)} × ${fmt(D,0)} mm; 135° hooks and bend deductions included`);
+    }
   }else{
     const {L,H,t,B,T,c,v1D,v1S,v2D,v2S,hD,hS,btD,btS,blD,blS}=m;
     conc=L*(B*T+t*H)/1e9;shut=(2*H*L+T*(2*L+2*B)+2*H*t)/1e6;
@@ -612,6 +630,9 @@ function workedCalculation(type,m,bar){
   let cut='';
   if(bar.source==='Drawing'){
     cut=`Shape/profile ${bar.profile}; dimensions ${bar.dims}; cut length ${fmt(len,0)} mm entered from the approved drawing. Confirm drawing revision and bar-group correspondence.`;
+  }else if(bar.name==='Helical reinforcement'){
+    const helix=ReinforcementLayout.helicalLayout(m.H,m.c,m.D,m.stD,m.s);
+    cut=`Continuous helix centreline length ≈ ${helix.turns} × √[(π × ${fmt(helix.centerlineDiameter,0)} mm)² + (${fmt(helix.pitch,1)} mm)²] = ${fmt(len,0)} mm. This estimate excludes end anchorage, extra end turns, fabrication tolerances, and any lap; confirm the approved detailing.`;
   }else if(bar.name==='Stirrups'||bar.name==='Inner stirrups'||bar.name==='Ties'){
     const width=bar.name==='Inner stirrups'?(m.b-2*m.c)/2+2*m.c:m.b;
     if(type==='col'&&+m.shape===1){
@@ -634,8 +655,8 @@ function workedCalculation(type,m,bar){
   }else if(type==='wall'&&(bar.name==='Stem vertical, earth face'||bar.name==='Stem vertical, front face')){
     cut=`Lcut = H + T − 2c + assumed tail = ${fmt(m.H,0)} + ${fmt(m.T,0)} − 2×${fmt(m.c,0)} + 300 = ${fmt(len,0)} mm. Tail is an app assumption, not a detailing instruction.`;
   }else if(type==='foot'||type==='slab'){
-    const clear=bar.name.endsWith('X')?m.L-2*m.c:m.B-2*m.c;
-    cut=`Straight mesh bar: Lcut = span − 2c = ${fmt(bar.name.endsWith('X')?m.L:m.B,0)} − 2×${fmt(m.c,0)} = ${fmt(clear,0)} mm.`;
+    const span=bar.name.endsWith('X')?m.L:m.B;
+    cut=`Straight mesh bar centerline length: Lcut = span − 2c − d = ${fmt(span,0)} − 2×${fmt(m.c,0)} − ${fmt(d,0)} = ${fmt(len,0)} mm.`;
   }else cut=`App cut length = ${fmt(len,0)} mm per bar; inspect the profile and verify against drawings.`;
   const totalM=bar.tot,approxWeight=d*d/162*totalM;
   return `<details class="worked-row"><summary>${escapeHTML(bar.name)} — cut length and weight derivation</summary><p>${escapeHTML(cut)}</p><p>Total length = ${n} bars × ${fmt(len,0)} mm ÷ 1000 = ${fmt(totalM,3)} m.</p><p>Steel unit mass ≈ d²/162 = ${d}²/162 = ${fmt(d*d/162,3)} kg/m (IS 1786). Weight ≈ d²/162 × ${fmt(totalM,3)} = ${fmt(approxWeight,3)} kg. App quantity uses 0.00617d²; reported weight: ${fmt(bar.kg,3)} kg.</p></details>`;
@@ -653,8 +674,10 @@ function checks(t,m){m=eff(t,m);const o=[],ck=(ok,txt,screen=false)=>o.push({ok,
   const circ=+m.shape===1,Ag=circ?Math.PI/4*m.D*m.D:m.b*m.D,As=m.vN*A(m.vD),sm=Math.min(circ?m.D:Math.min(m.b,m.D),16*m.vD,300),tm=Math.max(m.vD/4,6);
   ck(As>=.008*Ag&&As<=.06*Ag,`Steel ${fmt(As,0)} mm² = ${fmt(As/Ag*100,2)}% of Ag (limits 0.8% to 6%). Cl 26.5.3.1(a)`);
   ck(m.vN>=(circ?6:4)&&m.vD>=12,`Min ${circ?6:4} bars and 12 mm dia. Cl 26.5.3.1(b)`);
-  ck(m.stD>=tm,`Tie dia ${m.stD} mm vs min max(d/4, 6) = ${fmt(tm,2)} mm. Cl 26.5.3.2(c)`);
-  ck(m.s<=sm,`Tie spacing ${m.s} mm vs max ${fmt(sm,0)} mm (least of lateral dim, 16d, 300). Cl 26.5.3.2(c)`);
+  const helical=circ&&+m.tieForm===1;
+  ck(m.stD>=tm,`${helical?'Helix':'Tie'} dia ${m.stD} mm vs min max(d/4, 6) = ${fmt(tm,2)} mm. Cl 26.5.3.2(c)`);
+  ck(m.s<=sm,`${helical?'Helix pitch':'Tie spacing'} ${m.s} mm vs max ${fmt(sm,0)} mm (least of lateral dim, 16d, 300). Cl 26.5.3.2(c)`);
+  if(helical)ck(null,'Separate circular hoops and a continuous helix are distinct transverse-reinforcement arrangements. This preview estimates one helix but does not detail its end anchorage or check volumetric ratio / the IS 456 axial-strength increase; do not infer confinement capacity from the model.');
   ck(m.c>=Math.max(40,m.vD),`Cover ${m.c} mm vs min 40 mm or bar dia. Cl 26.4.2.1`);
   const lc=Math.max(Ld(m.vD,1),24*m.vD);ck(m.lap*m.vD>=lc,`Lap ${fmt(m.lap*m.vD,0)} mm vs min ${fmt(lc,0)} mm (Ld in compression, 24d). Cl 26.2.5.1`);
   ck(null,`Ld in tension ${fmt(Ld(m.vD),0)} mm for ${m.vD} mm bar (M${S.cfg.fck}/Fe${S.cfg.fy}); use for tension laps. Cl 26.2.1`);
@@ -678,8 +701,8 @@ function checks(t,m){m=eff(t,m);const o=[],ck=(ok,txt,screen=false)=>o.push({ok,
    ck(null,'The first-hoop offset, joint shear, anchorage, confinement hooks, and full beam-column joint detailing are not modeled.',true);
   }else if(t==='col'){
    const least=+m.shape===1?m.D:Math.min(m.b,m.D),largest=+m.shape===1?m.D:Math.max(m.b,m.D),lo=Math.max(largest,m.H/6,450),spacing=Math.min(least/4,6*m.vD,100);
-   ck(m.s<=spacing,`Zone ${S.cfg.seismicZone}: uniform tie spacing ${m.s} mm vs screening limit min(lateral dimension/4, 6db, 100) = ${fmt(spacing,0)} mm in an assumed end confinement length lo = ${fmt(lo,0)} mm. IS 13920:2016 column-end screen`,true);
-   ck(null,'This model has uniform tie spacing and cannot verify confinement length by storey, 135° hook details, cross-ties, lap zones, or strong-column/weak-beam capacity.',true);
+   ck(m.s<=spacing,`Zone ${S.cfg.seismicZone}: uniform transverse spacing / helix pitch ${m.s} mm vs screening limit min(lateral dimension/4, 6db, 100) = ${fmt(spacing,0)} mm in an assumed end confinement length lo = ${fmt(lo,0)} mm. IS 13920:2016 column-end screen`,true);
+   ck(null,'This model uses uniform transverse spacing (or helix pitch) and cannot verify confinement length by storey, end anchorage, 135° hook details, cross-ties, lap zones, or strong-column/weak-beam capacity.',true);
   }
  }
  return o}
@@ -731,7 +754,7 @@ function beamGroups(m){
   for(let i=0;i<v('sideN');i++){const f=(i+1)/(v('sideN')+1),yf=z=>yT+(Gm.Ys(z)+b1-yT)*f;add('Side bars',[-sx,sx],v('sideD'),str(yf,-L/2+c,L/2-c))}
   return out}
 function plate(m,t,add){const {L,B,T,c}=m,v=k=>+m[k]||0;
-  [['Mesh bottom X','bx',B,L],['Mesh bottom Y','by',L,B],['Mesh top X','tx',B,L],['Mesh top Y','ty',L,B]].forEach(([nm,k,ac,len])=>{const d=v(k+'D'),s=v(k+'S');if(d>0&&s>0)add(nm,d,cnt(ac-2*c,s),len-2*c,'main')});
+  [['Mesh bottom X','bx',B,L],['Mesh bottom Y','by',L,B],['Mesh top X','tx',B,L],['Mesh top Y','ty',L,B]].forEach(([nm,k,ac,len])=>{const d=v(k+'D'),s=v(k+'S');if(d>0&&s>0)add(nm,d,ReinforcementLayout.meshPositions(ac,c,d,s).length,ReinforcementLayout.centerlineLength(len,c,d),'main')});
   return {conc:L*B*T/1e9,shut:t==='foot'?2*(L+B)*T/1e6:L*B/1e6}}
 function eff(t,m){
  if(!+(m.auto??0))return m;
@@ -761,7 +784,7 @@ function validate(t,m){
   if(v<0){E(k,`cannot be negative (${v})`);continue}
   if(DK.test(k)){if(v!==0&&!BD.includes(v))E(k,`${v} mm is not a standard bar size (${BD.join(', ')})`);continue}
   if(k==='legs'){if(v!==2&&v!==4)E(k,'must be 2 or 4');continue}
-  if(k==='shape'||k==='auto'){if(v!==0&&v!==1)E(k,'must be 0 or 1');continue}
+  if(k==='shape'||k==='auto'||k==='tieForm'){if(v!==0&&v!==1)E(k,'must be 0 or 1');continue}
   if((k==='nos'||/N$/.test(k))&&!Number.isInteger(v))E(k,`must be a whole number (${v})`);
   const r=RG[k];if(!r)continue;
   if(v<r[0])E(k,`${v} is below the minimum ${r[0]}`);
@@ -778,10 +801,21 @@ function validate(t,m){
    if(n('bentN')>n('botN'))E('bentN','cannot exceed the number of bottom bars');if(n('bentN')>0&&2*(n('bentX')+Math.min(n('D'),n('D2')||n('D'))-2*c-2*n('stD')-n('botD'))>=n('L')-2*c)E('bentX','bend zone is longer than the span');
    if(n('topN')+n('botN')===0)W('botN','no main bars defined')}}
  if(t==='wall'){if(n('t')-2*c<=0)E('c','cover is too large for the stem thickness');if(n('B')<=n('Lt')+n('t'))E('B','base width must exceed toe length + stem thickness');if(n('T')-2*c<=0)E('c','cover is too large for the base thickness')}
- if(t==='foot'||t==='slab'){if(n('L')-2*c<=0||n('B')-2*c<=0||n('T')-2*c<=0)E('c','cover is too large for the plate size')}
+ if(t==='foot'||t==='slab'){
+  if(n('L')-2*c<=0||n('B')-2*c<=0||n('T')-2*c<=0)E('c','cover is too large for the plate size');
+  ['bxD','byD','txD','tyD'].forEach(dia=>{
+   const d=n(dia);if(d>0&&(n('L')-2*c-d<=0||n('B')-2*c-d<=0))E(dia,'bar diameter and cover leave no positive centerline length or mesh span')
+  })
+ }
  const pr=(a,d)=>{if(n(a)>0&&n(d)===0)E(d,'set a bar diameter, or set the nos to 0')};
  if(t==='beam'){[['topN','topD'],['top2N','top2D'],['botN','botD'],['bot2N','bot2D'],['exN','exD'],['sideN','sideD']].forEach(p=>pr(...p));if(n('stD')===0)E('stD','stirrups are required');if(n('ds')>=n('D'))E('ds','must be less than the beam depth')}
- if(t==='col'){pr('vN','vD');if(n('stD')===0)E('stD','ties are required');const mn=n('shape')===1?6:4;if(n('vN')<mn)E('vN',`needs at least ${mn} bars, Cl 26.5.3.1(b)`)}
+ if(t==='col'){
+  pr('vN','vD');if(n('stD')===0)E('stD',n('tieForm')===1?'helix bar diameter is required':'ties are required');
+  const mn=n('shape')===1?6:4;if(n('vN')<mn)E('vN',`needs at least ${mn} bars, Cl 26.5.3.1(b)`);
+  if(n('tieForm')===1&&n('shape')!==1)E('tieForm','a continuous helix is only modeled for a circular section');
+  if(n('shape')===1&&n('D')-2*c-n('stD')<=0)E('stD','bar diameter and cover leave no tie centreline diameter');
+  if(n('tieForm')===1&&n('H')-2*c-n('stD')<=0)E('H','height, cover, and helix diameter leave no helix length')
+ }
  if(duplicateCount(t,m.id)>1)W('id','this mark is used more than once in this list');
  return {e,w,k:K}}
 function clampM(t,m){const r={...m};for(const k in RG)if(k in r){const v=+r[k]||0;r[k]=Math.min(Math.max(v,RG[k][0]),RG[k][1]);if(k==='nos'||/N$/.test(k))r[k]=Math.round(r[k])}
@@ -991,7 +1025,8 @@ function renderForm(){
     const control=choices
       ?`<select data-k="${key}" class="${isAuto?'auto':''}">${choices.map(([v,label])=>`<option value="${v}" ${+value===+v?'selected':''}>${label}</option>`).join('')}</select>`
       :`<input data-k="${key}" class="${isAuto?'auto':''}" ${f[2]==='t'?'type="text"':'type="number" min="0" step="any"'} value="${escapeHTML(f[2]==='t'?value:toDisplay(value,key))}">`;
-    return `<label><span class="field-label">${escapeHTML(fieldLabel(f))}</span><small class="form-auto-note${isAuto?'':' empty'}"${isAuto?'':' aria-hidden="true"'}>${isAuto?'Auto/default':''}</small>${control}</label>`;
+    const displayField=key==='s'&&S.type==='col'&&+m.tieForm===1?[key,'Helix pitch (mm)']:f;
+    return `<label><span class="field-label">${escapeHTML(fieldLabel(displayField))}</span><small class="form-auto-note${isAuto?'':' empty'}"${isAuto?'':' aria-hidden="true"'}>${isAuto?'Auto/default':''}</small>${control}</label>`;
   };
   for(const f of FIELDS[S.type]){
     if(f[0]==='#'){
@@ -1224,9 +1259,21 @@ function buildRC(t,m){
     const P=+m.shape===1?Array.from({length:m.vN},(_,i)=>{const r=D/2-c-st-m.vD/2,a=2*Math.PI*i/m.vN;return[r*Math.cos(a),r*Math.sin(a)]}):perim(b,D,c,st,m.vD,m.vN);
     P.forEach(p=>cyl(inner,V3(p[0]*K,p[1]*K,(-L/2+c)*K),V3(p[0]*K,p[1]*K,(L/2-c)*K),m.vD,'Vertical bars'));
     Z=stirZ(L,c,m.s,m.s)}
+  if(t==='col'&&+m.shape===1&&+m.tieForm===1){
+    const helix=ReinforcementLayout.helicalLayout(L,c,D,st,m.s);
+    if(helix){
+      const points=helix.points.map(([x,y,z])=>V3(x*K,y*K,z*K));
+      const curve=new THREE.CatmullRomCurve3(points,false,'centripetal');
+      const name='Helical reinforcement',layer=LAY[name];
+      const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,points.length-1,st*K/2,6,false),cm(COL[name]));
+      mesh.userData.layer=layer;mesh.userData.barName=name;mesh.userData.bp=mesh.position.clone();mesh.userData.ex=EX(name,mesh.position);
+      if(!FB[name])FB[name]=mesh;
+      inner.add(mesh);
+    }
+  }
   const hx=(b/2-c-st/2)*K,hy=D/2-c-st/2,yz=z=>bg?[bg.Ys(z)+c+st/2,bg.Yt-c-st/2]:[-hy,hy];
   const ring=(z,hw,nm)=>{const [y0,y1]=yz(z),C=[[-hw,y0],[hw,y0],[hw,y1],[-hw,y1]];for(let i=0;i<4;i++){const a=C[i],e=C[(i+1)%4];cyl(inner,V3(a[0],a[1]*K,z*K),V3(e[0],e[1]*K,z*K),st,nm)}};
-  Z.forEach(z=>{if(t==='col'&&+m.shape===1){  const R=(D/2-c-st/2)*K,N=matchMedia('(max-width: 760px)').matches?12:24;for(let i=0;i<N;i++){const a1=2*Math.PI*i/N,a2=2*Math.PI*(i+1)/N;cyl(inner,V3(R*Math.cos(a1),R*Math.sin(a1),z*K),V3(R*Math.cos(a2),R*Math.sin(a2),z*K),st,'Ties')}return}
+  if(!(t==='col'&&+m.shape===1&&+m.tieForm===1))Z.forEach(z=>{if(t==='col'&&+m.shape===1){const R=(D/2-c-st/2)*K,N=matchMedia('(max-width: 760px)').matches?12:24;for(let i=0;i<N;i++){const a1=2*Math.PI*i/N,a2=2*Math.PI*(i+1)/N;cyl(inner,V3(R*Math.cos(a1),R*Math.sin(a1),z*K),V3(R*Math.cos(a2),R*Math.sin(a2),z*K),st,'Ties')}return}
     ring(z,hx,t==='beam'?'Stirrups':'Ties')});
   if(t==='beam'&&m.legs>=4)Z.forEach(z=>ring(z,hx/2,'Inner stirrups'));
   if(t==='col')inner.rotation.x=-Math.PI/2;
@@ -1236,8 +1283,8 @@ function buildRC(t,m){
 function buildPlate(m){const g=new THREE.Group(),{L,B,T,c}=m,v=k=>+m[k]||0;
   box(g,-L*K/2,-T*K/2,-B*K/2,L*K/2,T*K/2,B*K/2);
   const yb=-T/2+c,yt=T/2-c,bx=v('bxD'),by=v('byD'),tx=v('txD'),ty=v('tyD');
-  const X=(nm,d,s,y)=>{if(d>0&&s>0)for(let z=-B/2+c;z<=B/2-c+.1;z+=Math.max(s,25))cyl(g,V3((-L/2+c)*K,y*K,z*K),V3((L/2-c)*K,y*K,z*K),d,nm)};
-  const Y=(nm,d,s,y)=>{if(d>0&&s>0)for(let x=-L/2+c;x<=L/2-c+.1;x+=Math.max(s,25))cyl(g,V3(x*K,y*K,(-B/2+c)*K),V3(x*K,y*K,(B/2-c)*K),d,nm)};
+  const X=(nm,d,s,y)=>{if(d>0&&s>0){const end=ReinforcementLayout.centerlineLength(L,c,d)/2;ReinforcementLayout.meshPositions(B,c,d,s).forEach(z=>cyl(g,V3(-end*K,y*K,z*K),V3(end*K,y*K,z*K),d,nm))}};
+  const Y=(nm,d,s,y)=>{if(d>0&&s>0){const end=ReinforcementLayout.centerlineLength(B,c,d)/2;ReinforcementLayout.meshPositions(L,c,d,s).forEach(x=>cyl(g,V3(x*K,y*K,-end*K),V3(x*K,y*K,end*K),d,nm))}};
   X('Mesh bottom X',bx,v('bxS'),yb+bx/2);Y('Mesh bottom Y',by,v('byS'),yb+bx+by/2);
   X('Mesh top X',tx,v('txS'),yt-ty-tx/2);Y('Mesh top Y',ty,v('tyS'),yt-ty/2);
   g.userData.dims=[L,T,B];g.position.y=T*K/2;return g}
@@ -1286,7 +1333,7 @@ function annot(t,m,o){
     mk(()=>o.localToWorld(a.clone().add(b).multiplyScalar(.5)),tx)});
   const q=calc(t,m);
   if(!q.bad)q.bars.forEach(bb=>{const me=FB[bb.name];if(!me)return;
-    const tx=bb.name==='Stirrups'?`\u00d8${lengthText(bb.d)} stirrups @${lengthText(m.s1)}/${lengthText(m.s2)} (${bb.n} nos)`:bb.name==='Ties'?`\u00d8${lengthText(bb.d)} ties @${lengthText(m.s)} (${bb.n} nos)`: `${bb.n}-\u00d8${lengthText(bb.d)} ${bb.name}`;
+    const tx=bb.name==='Stirrups'?`\u00d8${lengthText(bb.d)} stirrups @${lengthText(m.s1)}/${lengthText(m.s2)} (${bb.n} nos)`:bb.name==='Ties'?`\u00d8${lengthText(bb.d)} ties @${lengthText(m.s)} (${bb.n} nos)`:bb.name==='Helical reinforcement'?`\u00d8${lengthText(bb.d)} continuous helix (${lengthText(ReinforcementLayout.helicalLayout(m.H,m.c,m.D,m.stD,m.s).pitch,1)} pitch)`: `${bb.n}-\u00d8${lengthText(bb.d)} ${bb.name}`;
     mk(()=>me.getWorldPosition(V3()),tx,bb.col,LAY[bb.name]||'sec')});
   const ls=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pos),new THREE.LineBasicMaterial({color:0x000000}));
   ls.userData.ann=true;o.add(ls);applyAnn()}
@@ -1304,7 +1351,7 @@ function alab(){
 let assemblyMode=false,buildUpMode=false,buildStage=4;
 const BUILD_STAGES=['Concrete outline','Main bars','Stirrups / ties','Side / distribution bars','Cover and complete cage'];
 function barBuildStage(name){
-  if(['Stirrups','Inner stirrups','Ties'].includes(name))return 2;
+  if(['Stirrups','Inner stirrups','Ties','Helical reinforcement'].includes(name))return 2;
   if(['Side bars','Horizontal, both faces','Mesh top X','Mesh top Y'].includes(name))return 3;
   return 1;
 }
@@ -1813,7 +1860,7 @@ function geometryText(type,m){
 }
 function loadPreset(id){
   const preset=PRESETS[id];if(!preset){note('Choose a textbook example first');return}
-  pushUndo();S.type=preset.type;S.data[preset.type]=[{...preset.member}];S.sel[preset.type]=0;
+  pushUndo();S.type=preset.type;S.data[preset.type]=[{...preset.member}];S.sel[preset.type]=0;if(preset.config)S.cfg={...S.cfg,...preset.config};
   activeChallenge=null;document.body.classList.remove('challenge-mode');save();refresh(true);note(`${preset.title} loaded`);
 }
 function renderChallenge(){
@@ -1912,7 +1959,7 @@ $('#list').addEventListener('click',e=>{if(e.target.closest('[data-edit]'))retur
 let formTimer=0;
 const updateFormLive=()=>{clearTimeout(formTimer);formTimer=setTimeout(()=>{save();renderList();renderQty();build(false)},180)};
 $('#form').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;if(!formBefore)formBefore=stateSnapshot();mem()[k]=k==='id'?e.target.value:fromDisplay(parseFloat(e.target.value)||0,k);updateFormLive()});
-$('#form').addEventListener('change',e=>{if(!e.target.dataset.k)return;clearTimeout(formTimer);commitHistory(formBefore);formBefore=null;save();renderList();renderQty();build(false)});
+$('#form').addEventListener('change',e=>{if(!e.target.dataset.k)return;clearTimeout(formTimer);commitHistory(formBefore);formBefore=null;save();renderList();renderQty();build(false);if(e.target.dataset.k==='tieForm'){const pitch=$('#form [data-k="s"]'),label=pitch?.closest('label')?.querySelector('.field-label');if(label)label.textContent=fieldLabel(['s',+mem().tieForm===1?'Helix pitch (mm)':'Tie spacing (mm)'])}});
 $('#undo').onclick=()=>undo();$('#redo').onclick=()=>redo();
 $('#add').onclick=()=>{pushUndo();const a=S.data[S.type];a.push({...DEF[S.type],id:DEF[S.type].id.replace(/\d+$/,'')+(a.length+1)});S.sel[S.type]=a.length-1;save();refresh(true)};
 $('#dup').onclick=()=>{pushUndo();const a=S.data[S.type];a.push({...mem(),id:mem().id+'-copy'});S.sel[S.type]=a.length-1;save();refresh(true)};
@@ -2034,7 +2081,7 @@ addEventListener('message',e=>{
   syncAssemblyState();
 })();
 refresh(true);resize();openSharedProject();
-if(APP_PARAMS.get('example')==='ss-beam'&&!location.hash)loadPreset('ss-beam');
+const exampleId=APP_PARAMS.get('example');if(exampleId&&PRESETS[exampleId]&&!location.hash)loadPreset(exampleId);
 </script>
 </body>
 </html>
