@@ -33,7 +33,7 @@ A browser-based reinforced concrete (RCC) teaching and screening aid. Create and
 No build step or package installation is required.
 
 1. Download or clone this repository.
-2. Open `index.html` for the landing page or `rcc_3d_schedule_app.html` to launch the app directly.
+2. Open `index.html` for the landing page or `app.html` to launch the app directly.
 3. Use the controls to edit member data, review quantities, and inspect the 3D model.
 
 The application loads Three.js and fonts from CDNs, and the landing page loads Tailwind CSS and fonts from CDNs, so an internet connection is needed for those external resources. For the landing page's interactive demo, serve the repository over HTTP(S); browsers do not reliably load a local HTML file in an iframe. Project data is saved in the current browser profile; use **Save JSON** to keep a portable project backup or move it to another browser. For share links, first host the app on an HTTP(S) site; opening the file directly cannot create a portable link.
@@ -91,6 +91,8 @@ Smart input supports beams, columns, slabs, footings, and retaining walls. It on
 
 ## Project links
 
+- Website: <https://rebar3d.civimetric.in>
+- Live application: <https://rebar3d.civimetric.in/app>
 - Landing page: [`index.html`](./index.html)
-- Application: [`rcc_3d_schedule_app.html`](./rcc_3d_schedule_app.html)
+- Application: [`app.html`](./app.html)
 - GitHub: <https://github.com/Pranit-satnurkar/Rebar3D>
